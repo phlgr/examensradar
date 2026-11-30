@@ -47,6 +47,7 @@ src/
 - No user accounts: subscribers manage their subscriptions via a magic-link manage cookie
 - Three tRPC procedure types: `publicProcedure`, `manageProcedure` (requires manage cookie), `adminProcedure` (requires admin session)
 - In-app scraper (`src/server/scraper.ts`, booted at server start by the nitro plugin in `src/server/plugins/scraper.ts`) polls each JPA's `scrapeUrl`/`scrapeSelector` and, in the same transaction as the compare-and-swap on `scrape_state.content_hash` (a change is claimed once even with overlapping instances), records the release in `notification_log` and queues one `mail_outbox` row per active subscriber; `src/server/mail-outbox.ts` drains the outbox with retries/backoff, leases rows so overlapping instances never take the same mail, and picks up leftovers after a restart. Manual triggering goes through the admin page's "Jetzt prüfen" (`jpa.scrapeNow`), which runs the same CAS-guarded check
+- Links in list mails go through `/r/$mailId/$link` (`src/server/tracked-link.ts`), which 302-redirects to a target resolved server-side (never from the URL) and reports a `mail_click` custom event to Rybbit server-side (needs `RYBBIT_API_KEY` with `ingest:write` so the reader's IP/UA count, not the server's); HEAD probes from link scanners are not reported
 - Notifications sent via mail (see `src/lib/mail.ts`). The `subscription` table is a legacy ntfy archive — nothing reads or writes it
 
 **Database:** Bun SQLite with Drizzle ORM. Path: `./data/examensradar.db`

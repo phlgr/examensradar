@@ -48,6 +48,14 @@ const unsubscribeUrl = (token: string) => `${appUrl()}/unsubscribe/${token}`;
 const unsubscribePostUrl = (token: string) =>
 	`${appUrl()}/api/email/unsubscribe/${token}`;
 
+/**
+ * Links in list mails go through our redirect so clicks reach Rybbit (see
+ * src/server/tracked-link.ts). The target is resolved on the server, never
+ * carried in the URL, so the redirect cannot be abused.
+ */
+export const trackedResultsUrl = (mailId: string) =>
+	`${appUrl()}/r/${mailId}/results`;
+
 function escapeHtml(value: string): string {
 	return value
 		.replace(/&/g, "&amp;")
@@ -237,9 +245,10 @@ ${footerLink(unsubscribeUrl(tokens.unsubscribe), "Abmelden")}`,
 	};
 }
 
+/** `resultsUrl` is the (tracked) link to the office's page, if it has one. */
 export function renderResultsMail(
 	jpaName: string,
-	jpaWebsiteUrl: string | null,
+	resultsUrl: string | null,
 	tokens: MailTokens,
 ): MailContent {
 	const body = resultsSentence(jpaName).join("");
@@ -249,7 +258,7 @@ export function renderResultsMail(
 		text: `Neue Ergebnisse verfügbar
 
 ${body}
-${jpaWebsiteUrl ? `\nErgebnisse ansehen: ${jpaWebsiteUrl}\n` : ""}
+${resultsUrl ? `\nErgebnisse ansehen: ${resultsUrl}\n` : ""}
 --
 Du erhältst diese E-Mail, weil du dich auf examensradar.de für
 Benachrichtigungen dieses Prüfungsamts angemeldet hast.
@@ -266,8 +275,8 @@ Abo verwalten: ${manageUrl(tokens.manage)}
 					`<strong style="background:${MARK};color:${INK};padding:0 3px">${escapeHtml(jpaName)}</strong>`,
 				).join(""),
 			),
-			cta: jpaWebsiteUrl
-				? { url: jpaWebsiteUrl, label: "Ergebnisse ansehen" }
+			cta: resultsUrl
+				? { url: resultsUrl, label: "Ergebnisse ansehen" }
 				: undefined,
 			footer: subscriberFooter(tokens),
 		}),

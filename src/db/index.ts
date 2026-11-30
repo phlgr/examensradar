@@ -689,6 +689,23 @@ export const getNextMailAttemptAt = async (): Promise<Date | null> => {
 	return row?.at ?? null;
 };
 
+/** What a tracked mail link needs: the office the mail was about. */
+export const getTrackedMail = async (
+	mailId: string,
+): Promise<{ jpaSlug: string | null; websiteUrl: string | null } | null> => {
+	const mail = await db
+		.select({ jpaSlug: schema.jpa.slug, websiteUrl: schema.jpa.websiteUrl })
+		.from(schema.mailOutbox)
+		.innerJoin(
+			schema.notificationLog,
+			eq(schema.mailOutbox.releaseId, schema.notificationLog.id),
+		)
+		.leftJoin(schema.jpa, eq(schema.notificationLog.jpaId, schema.jpa.id))
+		.where(eq(schema.mailOutbox.id, mailId))
+		.get();
+	return mail ?? null;
+};
+
 export const createAdminSession = async (
 	token: string,
 	expiresAt: Date,
