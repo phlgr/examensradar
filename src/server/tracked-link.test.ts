@@ -3,12 +3,13 @@ import {
 	addEmailSubscription,
 	confirmSubscriber,
 	createJpa,
+	leaseDueMails,
 	upsertPendingSubscriber,
 } from "../db/index.ts";
 import { sentMails } from "../test-setup.ts";
 import { drainMailOutbox } from "./mail-outbox.ts";
 import { checkJpa } from "./scraper.ts";
-import { followTrackedLink } from "./tracked-link.ts";
+import { followLegacyMailLink, followResultsLink } from "./tracked-link.ts";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -24,7 +25,7 @@ const serve = (content: string) => {
 
 const reader = { ip: "203.0.113.7", userAgent: "Mozilla/5.0 Test" };
 
-/** A results mail sent for a fresh office; returns the mail id in its link. */
+/** A results mail sent for a fresh office; returns the office param in its link. */
 const sendResultsMail = async () => {
 	const id = crypto.randomUUID();
 	const jpa = await createJpa({
@@ -48,11 +49,12 @@ const sendResultsMail = async () => {
 	const mail = sentMails.find((sent) => sent.to === email) as
 		| { text: string; html: string }
 		| undefined;
-	const mailId = mail?.text.match(/\/r\/([0-9a-f-]+)\/results/)?.[1];
-	if (!mail || !mailId) throw new Error("no tracked link in results mail");
-	expect(mail.html).toContain(`/r/${mailId}/results`);
+	if (!mail) throw new Error("no results mail");
+	const link = `https://examensradar.de/r/${jpa.slug}`;
+	expect(mail.text).toContain(link);
+	expect(mail.html).toContain(link);
 	expect(mail.text).not.toContain(jpa.websiteUrl as string);
-	return { jpa, mailId };
+	return { jpa, email };
 };
 
 const captureReports = () => {
@@ -73,15 +75,11 @@ const captureReports = () => {
 };
 
 test("the results button redirects to the office and reports the click to Rybbit", async () => {
-	const { jpa, mailId } = await sendResultsMail();
+	const { jpa, email } = await sendResultsMail();
 	const reports = captureReports();
 	process.env.RYBBIT_API_KEY = "test-key";
 
-	const { location, reported } = await followTrackedLink(
-		mailId,
-		"results",
-		reader,
-	);
+	const { location, reported } = await followResultsLink(jpa.slug, reader);
 	await reported;
 	delete process.env.RYBBIT_API_KEY;
 
@@ -100,39 +98,68 @@ test("the results button redirects to the office and reports the click to Rybbit
 		link: "results",
 		jpa: jpa.slug,
 	});
-	expect(JSON.stringify(reports)).not.toContain(mailId);
+	expect(JSON.stringify(reports)).not.toContain(email);
 });
 
 test("a HEAD probe redirects without reporting", async () => {
-	const { jpa, mailId } = await sendResultsMail();
+	const { jpa } = await sendResultsMail();
 	const reports = captureReports();
 
-	const { location, reported } = await followTrackedLink(mailId, "results");
+	const { location, reported } = await followResultsLink(jpa.slug);
 
 	expect(location).toBe(jpa.websiteUrl as string);
 	expect(reported).toBeUndefined();
 	expect(reports).toHaveLength(0);
 });
 
-test("unknown or tampered links land on the home page unreported", async () => {
+test("unknown or tampered offices land on the home page unreported", async () => {
 	const reports = captureReports();
 
-	for (const [mailId, link] of [
-		[crypto.randomUUID(), "results"],
-		[crypto.randomUUID(), "https:evil.com"],
-	] as const) {
-		const { location } = await followTrackedLink(mailId, link, reader);
+	for (const jpa of ["no-such-office", "https:evil.com", ""]) {
+		const { location } = await followResultsLink(jpa, reader);
 		expect(location).toBe("https://examensradar.de");
 	}
 	expect(reports).toHaveLength(0);
 });
 
+test("legacy per-mail links still redirect but are never reported", async () => {
+	const id = crypto.randomUUID();
+	const jpa = await createJpa({
+		name: `Legacy-JPA ${id}`,
+		slug: `legacy-${id}`,
+		websiteUrl: `https://example.org/${id}`,
+		scrapeUrl: "https://example.org/aktuelles",
+		scrapeSelector: "article#main",
+	});
+	const subscriber = await upsertPendingSubscriber(`${id}@example.org`, null);
+	await addEmailSubscription(subscriber.id, jpa.id);
+	await confirmSubscriber(subscriber.confirmToken);
+	serve("alte Meldung");
+	await checkJpa(jpa, () => {});
+	serve("Neue Ergebnisse");
+	await checkJpa(jpa, () => {});
+	const [mail] = await leaseDueMails(new Date(), 50, 60_000);
+	if (!mail) throw new Error("no queued mail");
+	const reports = captureReports();
+
+	expect(await followLegacyMailLink(mail.id, "results")).toBe(
+		jpa.websiteUrl as string,
+	);
+	expect(await followLegacyMailLink(mail.id, "evil")).toBe(
+		"https://examensradar.de",
+	);
+	expect(await followLegacyMailLink(crypto.randomUUID(), "results")).toBe(
+		"https://examensradar.de",
+	);
+	expect(reports).toHaveLength(0);
+});
+
 test("a malformed client IP is left out instead of failing the event", async () => {
-	const { mailId } = await sendResultsMail();
+	const { jpa } = await sendResultsMail();
 	const reports = captureReports();
 
 	await (
-		await followTrackedLink(mailId, "results", {
+		await followResultsLink(jpa.slug, {
 			ip: "not-an-ip",
 			userAgent: null,
 		})

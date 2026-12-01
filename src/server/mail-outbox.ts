@@ -22,7 +22,7 @@ async function attempt(row: DueMail, now: Clock): Promise<MailOutcome> {
 	const result = await trySend({
 		...renderResultsMail(
 			row.jpaName,
-			row.websiteUrl ? trackedResultsUrl(row.id) : null,
+			row.websiteUrl && row.jpaSlug ? trackedResultsUrl(row.jpaSlug) : null,
 			{
 				manage: row.manageToken,
 				unsubscribe: row.unsubscribeToken,
