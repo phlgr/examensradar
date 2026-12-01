@@ -18,6 +18,7 @@ import { Route as ConfirmTokenRouteImport } from './routes/confirm/$token'
 import { Route as ErgebnisseIndexRouteImport } from './routes/ergebnisse/index'
 import { Route as ErgebnisseJpaRouteImport } from './routes/ergebnisse/$jpa'
 import { Route as HistoryIndexRouteImport } from './routes/history/index'
+import { Route as RJpaRouteImport } from './routes/r/$jpa'
 import { Route as SubscriptionsIndexRouteImport } from './routes/subscriptions/index'
 import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe/$token'
 import { Route as ApiAdminCheckRouteImport } from './routes/api/admin/check'
@@ -71,6 +72,11 @@ const ErgebnisseJpaRoute = ErgebnisseJpaRouteImport.update({
 const HistoryIndexRoute = HistoryIndexRouteImport.update({
   id: '/history/',
   path: '/history/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RJpaRoute = RJpaRouteImport.update({
+  id: '/r/$jpa',
+  path: '/r/$jpa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubscriptionsIndexRoute = SubscriptionsIndexRouteImport.update({
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/confirm/$token': typeof ConfirmTokenRoute
   '/ergebnisse/$jpa': typeof ErgebnisseJpaRoute
+  '/r/$jpa': typeof RJpaRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/ergebnisse/': typeof ErgebnisseIndexRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/confirm/$token': typeof ConfirmTokenRoute
   '/ergebnisse/$jpa': typeof ErgebnisseJpaRoute
+  '/r/$jpa': typeof RJpaRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/admin': typeof AdminIndexRoute
   '/ergebnisse': typeof ErgebnisseIndexRoute
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/confirm/$token': typeof ConfirmTokenRoute
   '/ergebnisse/$jpa': typeof ErgebnisseJpaRoute
+  '/r/$jpa': typeof RJpaRoute
   '/unsubscribe/$token': typeof UnsubscribeTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/ergebnisse/': typeof ErgebnisseIndexRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/confirm/$token'
     | '/ergebnisse/$jpa'
+    | '/r/$jpa'
     | '/unsubscribe/$token'
     | '/admin/'
     | '/ergebnisse/'
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/confirm/$token'
     | '/ergebnisse/$jpa'
+    | '/r/$jpa'
     | '/unsubscribe/$token'
     | '/admin'
     | '/ergebnisse'
@@ -230,6 +241,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/confirm/$token'
     | '/ergebnisse/$jpa'
+    | '/r/$jpa'
     | '/unsubscribe/$token'
     | '/admin/'
     | '/ergebnisse/'
@@ -251,6 +263,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   ConfirmTokenRoute: typeof ConfirmTokenRoute
   ErgebnisseJpaRoute: typeof ErgebnisseJpaRoute
+  RJpaRoute: typeof RJpaRoute
   UnsubscribeTokenRoute: typeof UnsubscribeTokenRoute
   AdminIndexRoute: typeof AdminIndexRoute
   ErgebnisseIndexRoute: typeof ErgebnisseIndexRoute
@@ -330,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$jpa': {
+      id: '/r/$jpa'
+      path: '/r/$jpa'
+      fullPath: '/r/$jpa'
+      preLoaderRoute: typeof RJpaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subscriptions/': {
       id: '/subscriptions/'
       path: '/subscriptions'
@@ -403,6 +423,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   ConfirmTokenRoute: ConfirmTokenRoute,
   ErgebnisseJpaRoute: ErgebnisseJpaRoute,
+  RJpaRoute: RJpaRoute,
   UnsubscribeTokenRoute: UnsubscribeTokenRoute,
   AdminIndexRoute: AdminIndexRoute,
   ErgebnisseIndexRoute: ErgebnisseIndexRoute,

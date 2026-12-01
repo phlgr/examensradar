@@ -608,6 +608,7 @@ export const leaseDueMails = async (
 			unsubscribedAt: schema.subscriber.unsubscribedAt,
 			bouncedAt: schema.subscriber.bouncedAt,
 			jpaName: schema.jpa.name,
+			jpaSlug: schema.jpa.slug,
 			websiteUrl: schema.jpa.websiteUrl,
 		})
 		.from(schema.mailOutbox)
@@ -692,9 +693,9 @@ export const getNextMailAttemptAt = async (): Promise<Date | null> => {
 /** What a tracked mail link needs: the office the mail was about. */
 export const getTrackedMail = async (
 	mailId: string,
-): Promise<{ jpaSlug: string | null; websiteUrl: string | null } | null> => {
+): Promise<{ websiteUrl: string | null } | null> => {
 	const mail = await db
-		.select({ jpaSlug: schema.jpa.slug, websiteUrl: schema.jpa.websiteUrl })
+		.select({ websiteUrl: schema.jpa.websiteUrl })
 		.from(schema.mailOutbox)
 		.innerJoin(
 			schema.notificationLog,

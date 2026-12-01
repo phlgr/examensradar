@@ -49,12 +49,13 @@ const unsubscribePostUrl = (token: string) =>
 	`${appUrl()}/api/email/unsubscribe/${token}`;
 
 /**
- * Links in list mails go through our redirect so clicks reach Rybbit (see
- * src/server/tracked-link.ts). The target is resolved on the server, never
- * carried in the URL, so the redirect cannot be abused.
+ * The results button goes through our redirect so clicks reach Rybbit (see
+ * src/server/tracked-link.ts). The URL names only the office, identical for
+ * every subscriber; the target is resolved on the server, never carried in the
+ * URL, so the redirect cannot be abused.
  */
-export const trackedResultsUrl = (mailId: string) =>
-	`${appUrl()}/r/${mailId}/results`;
+export const trackedResultsUrl = (jpaSlug: string) =>
+	`${appUrl()}/r/${jpaParam(jpaSlug)}`;
 
 function escapeHtml(value: string): string {
 	return value

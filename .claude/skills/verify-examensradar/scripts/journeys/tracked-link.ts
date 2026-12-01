@@ -1,4 +1,4 @@
-// Journey: results mail → "Ergebnisse ansehen" → /r/<mailId>/results → office page,
+// Journey: results mail → "Ergebnisse ansehen" → /r/<office> → office page,
 // with the click reported to (the sidecar's stand-in for) Rybbit.
 // See features/admin-scraper.md. Needs subscribe-confirm first.
 // Usage: bun tracked-link.ts <run-id>
@@ -43,14 +43,13 @@ try {
 	const mail = await waitForMail(v.runId, email, /Neue Ergebnisse: JPA Verifikation/);
 	const tracked = mail.links.find((link) => link.includes("/r/"));
 	check(
-		!!tracked && new RegExp(`^${v.base}/r/[0-9a-f-]{36}/results$`).test(tracked),
-		`results button links through ${v.base}/r/<mailId>/results (${tracked})`,
+		tracked === `${v.base}/r/verify-test`,
+		`results button links through ${v.base}/r/verify-test (${tracked})`,
 	);
 	check(
 		!mail.links.includes(v.env.FIXTURE_URL),
 		"the office URL itself is not in the mail",
 	);
-	const mailId = tracked!.split("/")[4];
 
 	// HEAD first: a mail-gateway probe must redirect but not count as a click.
 	const probe = await head(tracked!);
@@ -83,28 +82,34 @@ try {
 		"properties name the link and the office",
 	);
 	check(/Chrome/.test(event.body.user_agent ?? ""), "the reader's user agent is forwarded");
-	check(!JSON.stringify(event).includes(mailId), "the mail id never reaches analytics");
+	check(!JSON.stringify(event).includes(email), "nothing about the subscriber reaches analytics");
 
-	const unknown = await get(`${v.base}/r/${crypto.randomUUID()}/results`);
+	const unknown = await get(`${v.base}/r/no-such-office`);
 	check(
 		unknown.status === 302 && unknown.headers.get("location") === v.base,
-		"an unknown mail id redirects home",
+		"an unknown office redirects home",
 	);
-	const tampered = await get(`${v.base}/r/${mailId}/https:evil.example`);
+	const tampered = await get(`${v.base}/r/https:evil.example`);
 	check(
 		tampered.status === 302 && tampered.headers.get("location") === v.base,
-		"an unknown link kind redirects home, not to the URL it names",
+		"a tampered link redirects home, not to the URL it names",
+	);
+	// Per-mail links sent before the switch still work but are never reported.
+	const legacy = await get(`${v.base}/r/${crypto.randomUUID()}/results`);
+	check(
+		legacy.status === 302 && legacy.headers.get("location") === v.base,
+		"a legacy /r/<mailId>/results link with an unknown id redirects home",
 	);
 	const direct = await get(tracked!);
 	check(
 		direct.headers.get("cache-control") === "no-store" &&
 			direct.headers.get("referrer-policy") === "origin",
-		"redirect is uncached and keeps the mail id out of the Referer",
+		"redirect is uncached and sends only the origin as Referer",
 	);
 	await Bun.sleep(500);
 	check(
 		rybbitEvents().length === 2,
-		"unknown/tampered links reported nothing; the direct GET reported one more",
+		"unknown/tampered/legacy links reported nothing; the direct GET reported one more",
 	);
 
 	await v.note("result", { email, tracked, events: rybbitEvents() });

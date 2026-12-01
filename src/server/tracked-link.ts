@@ -1,15 +1,12 @@
 import { isIP } from "node:net";
-import { getTrackedMail } from "@/db";
+import { getJpas, getTrackedMail } from "@/db";
 import { RYBBIT_HOST, RYBBIT_SITE_ID } from "@/lib/analytics";
+import { jpaParam } from "@/lib/seo";
 
 const appUrl = () => process.env.APP_URL || "https://examensradar.de";
 
 /** Link kinds a mail can carry; only the results button for now. */
-const LINKS = ["results"] as const;
-type Link = (typeof LINKS)[number];
-
-const isLink = (value: string): value is Link =>
-	(LINKS as readonly string[]).includes(value);
+type Link = "results";
 
 export interface Clicker {
 	ip: string | null;
@@ -17,9 +14,8 @@ export interface Clicker {
 }
 
 /**
- * Reports the click to Rybbit as a `mail_click` custom event. The path carries
- * only the link kind, never the mail id, so nothing in analytics points back
- * at a subscriber.
+ * Reports the click to Rybbit as a `mail_click` custom event carrying only the
+ * link kind and the office.
  *
  * Without RYBBIT_API_KEY (an `ingest:write` key for this site) Rybbit ignores
  * the forwarded IP and user agent and sees every click as this server, which
@@ -27,7 +23,7 @@ export interface Clicker {
  */
 async function reportClick(
 	link: Link,
-	jpaSlug: string | null,
+	jpaSlug: string,
 	clicker: Clicker,
 ): Promise<void> {
 	const apiKey = process.env.RYBBIT_API_KEY;
@@ -37,7 +33,7 @@ async function reportClick(
 		event_name: "mail_click",
 		hostname: new URL(appUrl()).hostname,
 		pathname: `/r/${link}`,
-		properties: JSON.stringify(jpaSlug ? { link, jpa: jpaSlug } : { link }),
+		properties: JSON.stringify({ link, jpa: jpaSlug }),
 		// Rybbit rejects the whole event over a malformed address.
 		...(clicker.ip && isIP(clicker.ip) && { ip_address: clicker.ip }),
 		...(clicker.userAgent && { user_agent: clicker.userAgent.slice(0, 512) }),
@@ -65,23 +61,48 @@ async function reportClick(
 }
 
 /**
- * Returns where to send the reader and, with a `clicker`, reports the click.
- * Every target comes from our own data, so an unknown or tampered link lands
- * on the home page rather than anywhere the URL asks for; unknown mails are
- * not reported.
+ * Returns the office page for `/r/<jpa>` and, with a `clicker`, reports the
+ * click. The URL names only the office, so a link is the same for every
+ * subscriber and a click cannot be tied to one. The target comes from our own
+ * data: an unknown office lands on the home page, unreported.
  *
  * The report is not awaited: the redirect must not wait on analytics.
  */
-export async function followTrackedLink(
-	mailId: string,
-	link: string,
+export async function followResultsLink(
+	jpaSlug: string,
 	clicker?: Clicker,
 ): Promise<{ location: string; reported?: Promise<void> }> {
-	if (!isLink(link)) return { location: appUrl() };
+	const jpa = (await getJpas()).find((j) => jpaParam(j.slug) === jpaSlug);
+	if (!jpa?.websiteUrl) return { location: appUrl() };
 
-	const mail = await getTrackedMail(mailId);
-	const reported =
-		clicker && mail ? reportClick(link, mail.jpaSlug, clicker) : undefined;
-
-	return { location: mail?.websiteUrl ?? appUrl(), reported };
+	const reported = clicker
+		? reportClick("results", jpa.slug, clicker)
+		: undefined;
+	return { location: jpa.websiteUrl, reported };
 }
+
+/**
+ * Legacy `/r/<mailId>/results` links, sent in mails for a few hours before the
+ * links became per office. Still redirects so those mails keep working, but
+ * never reports: these URLs identify a single mail. Remove once those mails
+ * are stale.
+ */
+export async function followLegacyMailLink(
+	mailId: string,
+	link: string,
+): Promise<string> {
+	if (link !== "results") return appUrl();
+	return (await getTrackedMail(mailId))?.websiteUrl ?? appUrl();
+}
+
+export const redirectTo = (location: string) =>
+	new Response(null, {
+		status: 302,
+		headers: {
+			Location: location,
+			"Cache-Control": "no-store",
+			// The office's site only sees examensradar.de, not which link.
+			"Referrer-Policy": "origin",
+			"X-Robots-Tag": "noindex",
+		},
+	});
