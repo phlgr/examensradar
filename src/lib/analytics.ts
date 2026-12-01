@@ -9,6 +9,10 @@ declare global {
 	}
 }
 
+/** Self-hosted Rybbit; the browser SDK and server-side events both report here. */
+export const RYBBIT_HOST = "https://data.gartz.dev/api";
+export const RYBBIT_SITE_ID = "c08ec841c4c0";
+
 export function trackEvent(
 	event: string,
 	props?: Record<string, string | number | boolean>,

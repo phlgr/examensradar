@@ -5,7 +5,7 @@ import {
 	settleMail,
 } from "@/db";
 import { MAIL_CONCURRENCY, trySend } from "@/lib/mail";
-import { renderResultsMail } from "@/lib/mail-templates";
+import { renderResultsMail, trackedResultsUrl } from "@/lib/mail-templates";
 
 const BATCH_SIZE = 50;
 const LEASE_MS = 5 * 60_000;
@@ -20,10 +20,14 @@ async function attempt(row: DueMail, now: Clock): Promise<MailOutcome> {
 	if (!row.active || row.jpaName === null) return { kind: "skipped" };
 
 	const result = await trySend({
-		...renderResultsMail(row.jpaName, row.websiteUrl, {
-			manage: row.manageToken,
-			unsubscribe: row.unsubscribeToken,
-		}),
+		...renderResultsMail(
+			row.jpaName,
+			row.websiteUrl ? trackedResultsUrl(row.id) : null,
+			{
+				manage: row.manageToken,
+				unsubscribe: row.unsubscribeToken,
+			},
+		),
 		to: row.email,
 	});
 	if (result.ok) return { kind: "sent" };

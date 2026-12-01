@@ -24,6 +24,7 @@ import { Route as ApiAdminCheckRouteImport } from './routes/api/admin/check'
 import { Route as ApiAdminLoginRouteImport } from './routes/api/admin/login'
 import { Route as ApiAdminLogoutRouteImport } from './routes/api/admin/logout'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
+import { Route as RMailIdLinkRouteImport } from './routes/r/$mailId/$link'
 import { Route as ApiEmailUnsubscribeTokenRouteImport } from './routes/api/email/unsubscribe/$token'
 import { Route as ApiKalenderJpaSittingRouteImport } from './routes/api/kalender/$jpa/$sitting'
 
@@ -102,6 +103,11 @@ const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   path: '/api/trpc/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RMailIdLinkRoute = RMailIdLinkRouteImport.update({
+  id: '/r/$mailId/$link',
+  path: '/r/$mailId/$link',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiEmailUnsubscribeTokenRoute =
   ApiEmailUnsubscribeTokenRouteImport.update({
     id: '/api/email/unsubscribe/$token',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/login': typeof ApiAdminLoginRoute
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/r/$mailId/$link': typeof RMailIdLinkRoute
   '/api/email/unsubscribe/$token': typeof ApiEmailUnsubscribeTokenRoute
   '/api/kalender/$jpa/$sitting': typeof ApiKalenderJpaSittingRoute
 }
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/api/admin/login': typeof ApiAdminLoginRoute
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/r/$mailId/$link': typeof RMailIdLinkRoute
   '/api/email/unsubscribe/$token': typeof ApiEmailUnsubscribeTokenRoute
   '/api/kalender/$jpa/$sitting': typeof ApiKalenderJpaSittingRoute
 }
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/api/admin/login': typeof ApiAdminLoginRoute
   '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/r/$mailId/$link': typeof RMailIdLinkRoute
   '/api/email/unsubscribe/$token': typeof ApiEmailUnsubscribeTokenRoute
   '/api/kalender/$jpa/$sitting': typeof ApiKalenderJpaSittingRoute
 }
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/api/admin/login'
     | '/api/admin/logout'
     | '/api/trpc/$'
+    | '/r/$mailId/$link'
     | '/api/email/unsubscribe/$token'
     | '/api/kalender/$jpa/$sitting'
   fileRoutesByTo: FileRoutesByTo
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/api/admin/login'
     | '/api/admin/logout'
     | '/api/trpc/$'
+    | '/r/$mailId/$link'
     | '/api/email/unsubscribe/$token'
     | '/api/kalender/$jpa/$sitting'
   id:
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/api/admin/login'
     | '/api/admin/logout'
     | '/api/trpc/$'
+    | '/r/$mailId/$link'
     | '/api/email/unsubscribe/$token'
     | '/api/kalender/$jpa/$sitting'
   fileRoutesById: FileRoutesById
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   ApiAdminLoginRoute: typeof ApiAdminLoginRoute
   ApiAdminLogoutRoute: typeof ApiAdminLogoutRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  RMailIdLinkRoute: typeof RMailIdLinkRoute
   ApiEmailUnsubscribeTokenRoute: typeof ApiEmailUnsubscribeTokenRoute
   ApiKalenderJpaSittingRoute: typeof ApiKalenderJpaSittingRoute
 }
@@ -359,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$mailId/$link': {
+      id: '/r/$mailId/$link'
+      path: '/r/$mailId/$link'
+      fullPath: '/r/$mailId/$link'
+      preLoaderRoute: typeof RMailIdLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/email/unsubscribe/$token': {
       id: '/api/email/unsubscribe/$token'
       path: '/api/email/unsubscribe/$token'
@@ -392,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminLoginRoute: ApiAdminLoginRoute,
   ApiAdminLogoutRoute: ApiAdminLogoutRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  RMailIdLinkRoute: RMailIdLinkRoute,
   ApiEmailUnsubscribeTokenRoute: ApiEmailUnsubscribeTokenRoute,
   ApiKalenderJpaSittingRoute: ApiKalenderJpaSittingRoute,
 }

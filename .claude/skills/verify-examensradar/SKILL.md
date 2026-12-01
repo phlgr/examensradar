@@ -44,6 +44,7 @@ Journeys are short bun scripts on top of `scripts/pw.ts`, which wraps Playwright
 bun $V/journeys/subscribe-confirm.ts myrun     # exits 0 and prints PASS subscribe-confirm
 bun $V/journeys/manage-subscriptions.ts myrun
 bun $V/journeys/admin-scraper.ts myrun
+bun $V/journeys/tracked-link.ts myrun          # results-mail link → office page + Rybbit mail_click
 bun $V/journeys/unsubscribe.ts myrun           # last: it ends the subscriber's mail
 bun $V/journeys/exam-calendar.ts myrun         # independent: its own Hamm signup, any order
 ```
@@ -64,6 +65,7 @@ Other helpers:
 
 ```bash
 $V/verify.sh mail myrun                       # captured mail, one JSON line each
+$V/verify.sh rybbit myrun                     # Rybbit events the app sent (captured by the sidecar)
 $V/verify.sh sql myrun "select * from subscriber"   # read-only query on the run DB
 $V/verify.sh fixture myrun '<p>Ergebnisse 2026/II</p>'  # change the test JPA's watched page
 ```

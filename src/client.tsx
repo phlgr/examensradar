@@ -2,12 +2,16 @@ import rybbit from "@rybbit/js";
 import { StartClient } from "@tanstack/react-start/client";
 import { StrictMode, startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
-import { ANALYTICS_MASK_PATTERNS } from "@/lib/analytics";
+import {
+	ANALYTICS_MASK_PATTERNS,
+	RYBBIT_HOST,
+	RYBBIT_SITE_ID,
+} from "@/lib/analytics";
 
 window.rybbit = rybbit;
 void rybbit.init({
-	analyticsHost: "https://data.gartz.dev/api",
-	siteId: "c08ec841c4c0",
+	analyticsHost: RYBBIT_HOST,
+	siteId: RYBBIT_SITE_ID,
 	maskPatterns: ANALYTICS_MASK_PATTERNS,
 });
 

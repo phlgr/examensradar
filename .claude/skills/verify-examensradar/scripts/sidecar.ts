@@ -141,7 +141,17 @@ Bun.listen<Session>({
 Bun.serve({
 	hostname: "127.0.0.1",
 	port: Number(fixturePort),
-	fetch(request) {
+	async fetch(request) {
+		// Stands in for Rybbit's ingestion endpoint (the app gets RYBBIT_HOST
+		// pointing here): events are recorded, never sent to real analytics.
+		if (new URL(request.url).pathname === "/rybbit/track") {
+			const event = {
+				authorization: request.headers.get("authorization"),
+				body: await request.json(),
+			};
+			appendFileSync(`${stateDir}/rybbit.jsonl`, `${JSON.stringify(event)}\n`);
+			return Response.json({ success: true });
+		}
 		if (new URL(request.url).pathname !== "/results")
 			return new Response("not found", { status: 404 });
 		let content = "Noch keine Ergebnisse.";

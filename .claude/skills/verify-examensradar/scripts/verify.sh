@@ -4,6 +4,7 @@
 #   verify.sh launch [run-id]       fresh DB, SMTP sink, fixture page, dev server
 #   verify.sh doctor <run-id>       read-only: is this instance safe and worth driving?
 #   verify.sh mail <run-id>         list captured mail (index.jsonl)
+#   verify.sh rybbit <run-id>       list captured Rybbit events (rybbit.jsonl)
 #   verify.sh sql <run-id> "<sql>"  read-only query against the run's DB
 #   verify.sh fixture <run-id> "<html>"  change the test JPA's watched page
 #   verify.sh stop <run-id>         kill what launch started, keep evidence
@@ -77,6 +78,7 @@ APP_PORT=$app
 BASE_URL=http://127.0.0.1:$app
 SMTP_SINK_PORT=$smtp
 FIXTURE_URL=http://127.0.0.1:$fix/results
+RYBBIT_HOST=http://127.0.0.1:$fix/rybbit
 DB=$dir/state/examensradar.db
 ADMIN_PASSWORD=verify-admin
 EOF
@@ -102,6 +104,7 @@ EOF
 	(cd "$REPO" && exec "${NEW_PGRP[@]}" env TZ=Europe/Berlin DATABASE_PATH="$DB" APP_URL="$BASE_URL" ADMIN_PASSWORD="$ADMIN_PASSWORD" \
 		SMTP_HOST=127.0.0.1 SMTP_PORT="$smtp" SMTP_USER=verify SMTP_PASS=verify \
 		MAIL_FROM=noreply@examensradar.test SCRAPE_INTERVAL_MS=86400000 \
+		RYBBIT_HOST="$RYBBIT_HOST" RYBBIT_API_KEY=verify-rybbit-key \
 		bunx --bun vite dev --host 127.0.0.1 --port "$app" --strictPort) >"$dir/state/server.log" 2>&1 &
 	echo $! >"$dir/state/server.pid"
 
@@ -130,6 +133,7 @@ cmd_doctor() {
 	# The process actually listening (bunx's child) carries the app's env.
 	check "app SMTP_HOST is the local sink" "[[ -n '$vpid' ]] && proc_env $vpid | grep -qx SMTP_HOST=127.0.0.1"
 	check "app DATABASE_PATH is this run's DB" "[[ -n '$vpid' ]] && proc_env $vpid | grep -qx 'DATABASE_PATH=$DB'"
+	check "app RYBBIT_HOST is the sidecar" "[[ -n '$vpid' ]] && proc_env $vpid | grep -qx 'RYBBIT_HOST=$RYBBIT_HOST'"
 	check "only the test JPA has a scrape URL" \
 		"[[ \$(bun -e 'import {Database} from \"bun:sqlite\";console.log(new Database(process.argv[1],{readonly:true}).query(\"select count(*) c from jpa where scrape_url is not null and id != ?\").get(\"jpa-verify-test\").c)' $DB) == 0 ]]"
 	echo "build: $(git -C "$REPO" rev-parse --short HEAD)$(git -C "$REPO" diff --quiet || echo '+dirty')"
@@ -137,6 +141,8 @@ cmd_doctor() {
 }
 
 cmd_mail() { local dir; dir=$(run_dir "${1:-}"); cat "$dir/state/mail/index.jsonl" 2>/dev/null || echo "(no mail yet)"; }
+
+cmd_rybbit() { local dir; dir=$(run_dir "${1:-}"); cat "$dir/state/rybbit.jsonl" 2>/dev/null || echo "(no events yet)"; }
 
 cmd_sql() {
 	local dir; dir=$(run_dir "${1:-}"); load_env "$dir"
@@ -156,11 +162,12 @@ cmd_stop() {
 	mkdir -p "$dir/evidence/logs"
 	cp "$dir"/state/*.log "$dir/evidence/logs/" 2>/dev/null || true
 	[[ -d "$dir/state/mail" ]] && cp -r "$dir/state/mail" "$dir/evidence/"
+	[[ -f "$dir/state/rybbit.jsonl" ]] && cp "$dir/state/rybbit.jsonl" "$dir/evidence/"
 	rm -rf "$dir/state"
 	echo "stopped $1; evidence kept at $dir/evidence"
 }
 
 case "${1:-}" in
-	setup | launch | doctor | mail | sql | fixture | stop) c=$1; shift; "cmd_$c" "$@" ;;
+	setup | launch | doctor | mail | rybbit | sql | fixture | stop) c=$1; shift; "cmd_$c" "$@" ;;
 	*) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
