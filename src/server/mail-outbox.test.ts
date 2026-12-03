@@ -3,6 +3,7 @@ import {
 	addEmailSubscription,
 	confirmSubscriber,
 	createJpa,
+	enqueueMail,
 	getNotificationHistory,
 	leaseDueMails,
 	unsubscribeSubscriber,
@@ -194,4 +195,89 @@ test("two workers leasing at once never both get the same mail, and a lapsed lea
 	expect(leasesOf(await leaseDueMails(now, 1_000, 60_000))).toHaveLength(0);
 	const lapsed = new Date(now.getTime() + 61_000);
 	expect(leasesOf(await leaseDueMails(lapsed, 1_000, 60_000))).toHaveLength(1);
+});
+
+type FullMail = { subject: string; text: string };
+const fullMailsTo = (email: string) => mailsTo(email) as unknown as FullMail[];
+
+test("a confirm mail is delivered with the subscriber's current token", async () => {
+	const jpa = await newOffice();
+	const email = `${crypto.randomUUID()}@example.org`;
+	const pending = await upsertPendingSubscriber(email, null);
+	await addEmailSubscription(pending.id, jpa.id);
+
+	await enqueueMail(pending.id, "confirm");
+	// A second signup before delivery rotates the token; the queued mail
+	// must carry the new one, not the one current when it was queued.
+	const again = await upsertPendingSubscriber(email, null);
+	await drainMailOutbox();
+
+	const [mail] = fullMailsTo(email);
+	expect(fullMailsTo(email)).toHaveLength(1);
+	expect(mail?.subject).toBe("Bitte bestätige deine E-Mail-Adresse");
+	expect(mail?.text).toContain(`/confirm/${again.confirmToken}`);
+});
+
+test("a confirm mail is skipped once the address is confirmed or the link expired", async () => {
+	const jpa = await newOffice();
+	const confirmed = await subscribe(jpa.id);
+	const expired = await subscribe(jpa.id, { confirmed: false });
+
+	await enqueueMail(confirmed.id, "confirm");
+	await enqueueMail(expired.id, "confirm");
+	await drainMailOutbox(() => new Date(Date.now() + 2 * 3_600_000));
+
+	expect(mailsTo(confirmed.email)).toHaveLength(0);
+	expect(mailsTo(expired.email)).toHaveLength(0);
+});
+
+test("a confirm mail survives a transient SMTP failure", async () => {
+	const jpa = await newOffice();
+	const pending = await subscribe(jpa.id, { confirmed: false });
+	sendFailures.set(pending.email, [smtp(421)]);
+
+	await enqueueMail(pending.id, "confirm");
+	await drainMailOutbox();
+	expect(mailsTo(pending.email)).toHaveLength(0);
+
+	await drainMailOutbox(() => new Date(Date.now() + 60_000));
+	expect(mailsTo(pending.email)).toHaveLength(1);
+});
+
+test("welcome and manage-link mails go only to active subscribers", async () => {
+	const jpa = await newOffice();
+	const active = await subscribe(jpa.id);
+	const gone = await subscribe(jpa.id);
+	await unsubscribeSubscriber(gone.id);
+
+	for (const id of [active.id, gone.id]) {
+		await enqueueMail(id, "welcome");
+		await enqueueMail(id, "manage-link");
+	}
+	await drainMailOutbox();
+
+	expect(
+		mailsTo(active.email)
+			.map((mail) => mail.subject)
+			.sort(),
+	).toEqual([
+		"Alles bereit — wir halten dich auf dem Laufenden",
+		"Dein Link zur Abo-Verwaltung",
+	]);
+	expect(mailsTo(gone.email)).toHaveLength(0);
+});
+
+test("transactional mail is leased ahead of a pending release", async () => {
+	const jpa = await newOffice();
+	const reader = await subscribe(jpa.id);
+	await publishChange(jpa, noKick);
+	const pending = await subscribe(jpa.id, { confirmed: false });
+	await enqueueMail(pending.id, "confirm");
+
+	const [first] = await leaseDueMails(new Date(Date.now() + 1_000), 1, 60_000);
+
+	expect(first?.email).toBe(pending.email);
+	expect(first?.kind).toBe("confirm");
+	await drainMailOutbox(() => new Date(Date.now() + 120_000));
+	expect(mailsTo(reader.email)).toHaveLength(1);
 });

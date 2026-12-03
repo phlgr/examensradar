@@ -607,13 +607,13 @@ export const OFFICE_SOURCES: Record<string, OfficeSource> = {
 			"https://www.olg-hamm.nrw.de/aufgaben/justizpruefungsamt/02_staatl_pflichtfachpruefung/04_termine/01_aufsichtsarbeiten-schriftlich/",
 		stand: "2026-08",
 	},
-	köln: {
+	koeln: {
 		land: "Nordrhein-Westfalen",
 		pageUrl:
 			"https://www.olg-koeln.nrw.de/aufgaben/justizpruefungsamt/003_staatl-pflichtfachpruefung/003_aufsichtsarbeiten/002_terminuebersicht_2026/",
 		stand: null,
 	},
-	düsseldorf: {
+	duesseldorf: {
 		land: "Nordrhein-Westfalen",
 		pageUrl:
 			"https://www.olg-duesseldorf.nrw.de/aufgaben/pruefungsamt/06jpa-a-z/06aufsichtsarbeiten/",
@@ -643,7 +643,7 @@ export const OFFICE_SOURCES: Record<string, OfficeSource> = {
 			"https://justizportal.niedersachsen.de/startseite/karriere/landesjustizprufungsamt/staatliche_pflichtfachprufung_und_erste_prufung/meldung-zum-examen-158112.html",
 		stand: null,
 	},
-	"baden-württemberg": {
+	"baden-wuerttemberg": {
 		land: "Baden-Württemberg",
 		pageUrl:
 			"https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/staatspruefung-in-der-ersten-juristischen-pruefung",
@@ -655,7 +655,7 @@ export const OFFICE_SOURCES: Record<string, OfficeSource> = {
 			"https://www.justiz.bayern.de/landesjustizpruefungsamt/erste-juristische-staatspruefung/",
 		stand: null,
 	},
-	thüringen: {
+	thueringen: {
 		land: "Thüringen",
 		pageUrl: "https://justiz.thueringen.de/jpa/pflichtfachpruefung",
 		stand: null,

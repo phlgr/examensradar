@@ -39,7 +39,7 @@ describe("officePageMeta", () => {
 		);
 		expect(meta.description.length).toBeLessThanOrEqual(160);
 		expect(
-			metaFor("OLG Düsseldorf", "düsseldorf").description.length,
+			metaFor("OLG Düsseldorf", "duesseldorf").description.length,
 		).toBeLessThanOrEqual(160);
 	});
 
@@ -54,7 +54,7 @@ describe("officePageMeta", () => {
 
 	test("the title stays short for the longest office name", () => {
 		expect(
-			metaFor("OLG Düsseldorf", "düsseldorf").title.length,
+			metaFor("OLG Düsseldorf", "duesseldorf").title.length,
 		).toBeLessThanOrEqual(60);
 	});
 });

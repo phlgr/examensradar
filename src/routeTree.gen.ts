@@ -21,9 +21,6 @@ import { Route as HistoryIndexRouteImport } from './routes/history/index'
 import { Route as RJpaRouteImport } from './routes/r/$jpa'
 import { Route as SubscriptionsIndexRouteImport } from './routes/subscriptions/index'
 import { Route as UnsubscribeTokenRouteImport } from './routes/unsubscribe/$token'
-import { Route as ApiAdminCheckRouteImport } from './routes/api/admin/check'
-import { Route as ApiAdminLoginRouteImport } from './routes/api/admin/login'
-import { Route as ApiAdminLogoutRouteImport } from './routes/api/admin/logout'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
 import { Route as RMailIdLinkRouteImport } from './routes/r/$mailId/$link'
 import { Route as ApiEmailUnsubscribeTokenRouteImport } from './routes/api/email/unsubscribe/$token'
@@ -89,21 +86,6 @@ const UnsubscribeTokenRoute = UnsubscribeTokenRouteImport.update({
   path: '/unsubscribe/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAdminCheckRoute = ApiAdminCheckRouteImport.update({
-  id: '/api/admin/check',
-  path: '/api/admin/check',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAdminLoginRoute = ApiAdminLoginRouteImport.update({
-  id: '/api/admin/login',
-  path: '/api/admin/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAdminLogoutRoute = ApiAdminLogoutRouteImport.update({
-  id: '/api/admin/logout',
-  path: '/api/admin/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
@@ -139,9 +121,6 @@ export interface FileRoutesByFullPath {
   '/ergebnisse/': typeof ErgebnisseIndexRoute
   '/history/': typeof HistoryIndexRoute
   '/subscriptions/': typeof SubscriptionsIndexRoute
-  '/api/admin/check': typeof ApiAdminCheckRoute
-  '/api/admin/login': typeof ApiAdminLoginRoute
-  '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/r/$mailId/$link': typeof RMailIdLinkRoute
   '/api/email/unsubscribe/$token': typeof ApiEmailUnsubscribeTokenRoute
@@ -160,9 +139,6 @@ export interface FileRoutesByTo {
   '/ergebnisse': typeof ErgebnisseIndexRoute
   '/history': typeof HistoryIndexRoute
   '/subscriptions': typeof SubscriptionsIndexRoute
-  '/api/admin/check': typeof ApiAdminCheckRoute
-  '/api/admin/login': typeof ApiAdminLoginRoute
-  '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/r/$mailId/$link': typeof RMailIdLinkRoute
   '/api/email/unsubscribe/$token': typeof ApiEmailUnsubscribeTokenRoute
@@ -182,9 +158,6 @@ export interface FileRoutesById {
   '/ergebnisse/': typeof ErgebnisseIndexRoute
   '/history/': typeof HistoryIndexRoute
   '/subscriptions/': typeof SubscriptionsIndexRoute
-  '/api/admin/check': typeof ApiAdminCheckRoute
-  '/api/admin/login': typeof ApiAdminLoginRoute
-  '/api/admin/logout': typeof ApiAdminLogoutRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/r/$mailId/$link': typeof RMailIdLinkRoute
   '/api/email/unsubscribe/$token': typeof ApiEmailUnsubscribeTokenRoute
@@ -205,9 +178,6 @@ export interface FileRouteTypes {
     | '/ergebnisse/'
     | '/history/'
     | '/subscriptions/'
-    | '/api/admin/check'
-    | '/api/admin/login'
-    | '/api/admin/logout'
     | '/api/trpc/$'
     | '/r/$mailId/$link'
     | '/api/email/unsubscribe/$token'
@@ -226,9 +196,6 @@ export interface FileRouteTypes {
     | '/ergebnisse'
     | '/history'
     | '/subscriptions'
-    | '/api/admin/check'
-    | '/api/admin/login'
-    | '/api/admin/logout'
     | '/api/trpc/$'
     | '/r/$mailId/$link'
     | '/api/email/unsubscribe/$token'
@@ -247,9 +214,6 @@ export interface FileRouteTypes {
     | '/ergebnisse/'
     | '/history/'
     | '/subscriptions/'
-    | '/api/admin/check'
-    | '/api/admin/login'
-    | '/api/admin/logout'
     | '/api/trpc/$'
     | '/r/$mailId/$link'
     | '/api/email/unsubscribe/$token'
@@ -269,9 +233,6 @@ export interface RootRouteChildren {
   ErgebnisseIndexRoute: typeof ErgebnisseIndexRoute
   HistoryIndexRoute: typeof HistoryIndexRoute
   SubscriptionsIndexRoute: typeof SubscriptionsIndexRoute
-  ApiAdminCheckRoute: typeof ApiAdminCheckRoute
-  ApiAdminLoginRoute: typeof ApiAdminLoginRoute
-  ApiAdminLogoutRoute: typeof ApiAdminLogoutRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   RMailIdLinkRoute: typeof RMailIdLinkRoute
   ApiEmailUnsubscribeTokenRoute: typeof ApiEmailUnsubscribeTokenRoute
@@ -364,27 +325,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnsubscribeTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/admin/check': {
-      id: '/api/admin/check'
-      path: '/api/admin/check'
-      fullPath: '/api/admin/check'
-      preLoaderRoute: typeof ApiAdminCheckRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/login': {
-      id: '/api/admin/login'
-      path: '/api/admin/login'
-      fullPath: '/api/admin/login'
-      preLoaderRoute: typeof ApiAdminLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin/logout': {
-      id: '/api/admin/logout'
-      path: '/api/admin/logout'
-      fullPath: '/api/admin/logout'
-      preLoaderRoute: typeof ApiAdminLogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/trpc/$': {
       id: '/api/trpc/$'
       path: '/api/trpc/$'
@@ -429,9 +369,6 @@ const rootRouteChildren: RootRouteChildren = {
   ErgebnisseIndexRoute: ErgebnisseIndexRoute,
   HistoryIndexRoute: HistoryIndexRoute,
   SubscriptionsIndexRoute: SubscriptionsIndexRoute,
-  ApiAdminCheckRoute: ApiAdminCheckRoute,
-  ApiAdminLoginRoute: ApiAdminLoginRoute,
-  ApiAdminLogoutRoute: ApiAdminLogoutRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   RMailIdLinkRoute: RMailIdLinkRoute,
   ApiEmailUnsubscribeTokenRoute: ApiEmailUnsubscribeTokenRoute,

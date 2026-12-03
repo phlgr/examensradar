@@ -103,9 +103,3 @@ export async function trySend(mail: Mail): Promise<SendResult> {
 		};
 	}
 }
-
-export async function sendMail(mail: Mail): Promise<boolean> {
-	const result = await trySend(mail);
-	if (!result.ok) console.error(`mail to ${mail.to} failed: ${result.error}`);
-	return result.ok;
-}

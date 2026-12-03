@@ -10,7 +10,7 @@
  * check the German providers before trusting a real results drop — t-online.de
  * in particular refuses mail from sender IPs it does not recognise.
  */
-import { sendMail } from "@/lib/mail";
+import { trySend } from "@/server/mail";
 import {
 	calendarOffers,
 	type MailContent,
@@ -18,7 +18,7 @@ import {
 	renderManageLinkMail,
 	renderResultsMail,
 	renderWelcomeMail,
-} from "@/lib/mail-templates";
+} from "@/server/mail-templates";
 
 const JPA_NAME = "Justizprüfungsamt Hamm";
 const JPA_URL = "https://www.olg-hamm.nrw.de/";
@@ -78,7 +78,11 @@ console.log(`\nSending "${name}" to ${recipients.join(", ")} ...`);
 
 let failed = 0;
 for (const to of recipients) {
-	if (!(await sendMail({ ...content, to }))) failed++;
+	const result = await trySend({ ...content, to });
+	if (!result.ok) {
+		console.error(`mail to ${to} failed: ${result.error}`);
+		failed++;
+	}
 }
 
 console.log(

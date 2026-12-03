@@ -1,9 +1,7 @@
 import { isIP } from "node:net";
-import { getJpas, getTrackedMail } from "@/db";
+import { getJpaBySlug, getTrackedMail } from "@/db";
 import { RYBBIT_HOST, RYBBIT_SITE_ID } from "@/lib/analytics";
-import { jpaParam } from "@/lib/seo";
-
-const appUrl = () => process.env.APP_URL || "https://examensradar.de";
+import { appUrl } from "./app-url";
 
 /** Link kinds a mail can carry; only the results button for now. */
 type Link = "results";
@@ -72,7 +70,7 @@ export async function followResultsLink(
 	jpaSlug: string,
 	clicker?: Clicker,
 ): Promise<{ location: string; reported?: Promise<void> }> {
-	const jpa = (await getJpas()).find((j) => jpaParam(j.slug) === jpaSlug);
+	const jpa = await getJpaBySlug(jpaSlug);
 	if (!jpa?.websiteUrl) return { location: appUrl() };
 
 	const reported = clicker

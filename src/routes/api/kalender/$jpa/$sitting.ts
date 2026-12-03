@@ -1,11 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getJpas, getNotificationHistory } from "@/db";
 import { examCalendarFor, MONTHS } from "@/lib/exam-calendar";
 import { sittingCalendar } from "@/lib/ics";
 import { expectedReleaseDate, medianReleaseOffset } from "@/lib/prediction";
-import { jpaParam, jpaPath } from "@/lib/seo";
-
-const appUrl = () => process.env.APP_URL || "https://examensradar.de";
+import { jpaPath } from "@/lib/seo";
+import { appUrl } from "@/server/app-url";
+import { loadOffices } from "@/server/offices";
 
 const asciiFileName = (month: string, year: string) =>
 	`klausuren-${month.toLowerCase().replace("ä", "ae")}-${year}.ics`;
@@ -14,11 +13,8 @@ export const Route = createFileRoute("/api/kalender/$jpa/$sitting")({
 	server: {
 		handlers: {
 			GET: async ({ params }) => {
-				const [jpas, history] = await Promise.all([
-					getJpas(),
-					getNotificationHistory(),
-				]);
-				const jpa = jpas.find((j) => jpaParam(j.slug) === params.jpa);
+				const { jpas, summaryOf, now } = await loadOffices();
+				const jpa = jpas.find((office) => office.slug === params.jpa);
 				const sitting = jpa
 					? examCalendarFor(jpa.slug)?.sittings.find(
 							(s) => s.start === params.sitting,
@@ -29,9 +25,7 @@ export const Route = createFileRoute("/api/kalender/$jpa/$sitting")({
 					return new Response(null, { status: 404 });
 				}
 
-				const releaseDates = history
-					.filter((h) => h.jpaSlug === jpa.slug)
-					.map((h) => h.sentAt);
+				const releaseDates = summaryOf(jpa.slug)?.dates ?? [];
 				const [year, month] = params.sitting.split("-");
 				const body = sittingCalendar({
 					jpaName: jpa.name,
@@ -41,7 +35,7 @@ export const Route = createFileRoute("/api/kalender/$jpa/$sitting")({
 						sitting,
 						medianReleaseOffset(releaseDates),
 					),
-					now: new Date(),
+					now,
 				});
 
 				return new Response(body, {

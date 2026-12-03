@@ -120,8 +120,6 @@ function LandingPage() {
 						>
 							<SignupForm
 								jpas={jpas}
-								loading={false}
-								error={false}
 								jpa={{ kind: "pick", jpaId, onChange: setJpaId }}
 								source="landing"
 							/>

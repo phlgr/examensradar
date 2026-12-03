@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { groupByLand, type Land } from "@/lib/laender";
-import { jpaParam } from "@/lib/seo";
 
 interface FooterProps {
 	jpas: Array<{ slug: string; name: string; land: Land | null }>;
@@ -27,7 +26,7 @@ export function Footer({ jpas }: FooterProps) {
 											<li key={jpa.slug}>
 												<Link
 													to="/ergebnisse/$jpa"
-													params={{ jpa: jpaParam(jpa.slug) }}
+													params={{ jpa: jpa.slug }}
 													className="hover:text-ink transition-colors"
 												>
 													{jpa.name}

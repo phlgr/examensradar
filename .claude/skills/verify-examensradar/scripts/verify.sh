@@ -108,9 +108,9 @@ EOF
 		bunx --bun vite dev --host 127.0.0.1 --port "$app" --strictPort) >"$dir/state/server.log" 2>&1 &
 	echo $! >"$dir/state/server.pid"
 
-	# Ready = usable: the tRPC list serves the test JPA and the scraper booted.
+	# Ready = usable: the sitemap lists the test JPA and the scraper booted.
 	for _ in $(seq 1 90); do
-		if http_get "$BASE_URL/api/trpc/jpa.getAll" 2>/dev/null | grep -q verify-test \
+		if http_get "$BASE_URL/sitemap.xml" 2>/dev/null | grep -q verify-test \
 			&& grep -q "\[scraper\] started" "$dir/state/server.log"; then
 			echo "ready: $BASE_URL  run-id=$id  evidence=$EVIDENCE_DIR"
 			return 0
@@ -129,7 +129,7 @@ cmd_doctor() {
 	check "sidecar alive" "kill -0 $(cat "$dir/state/sidecar.pid" 2>/dev/null || echo 0)"
 	local vpid; vpid=$(listen_pid "$APP_PORT" || true)
 	check "port $APP_PORT owned by our process group" "[[ -n '$vpid' ]] && ps -o pgid= -p $vpid | grep -qw $spid"
-	check "HTTP serves test JPA" "http_get $BASE_URL/api/trpc/jpa.getAll | grep -q verify-test"
+	check "HTTP serves test JPA" "http_get $BASE_URL/sitemap.xml | grep -q verify-test"
 	# The process actually listening (bunx's child) carries the app's env.
 	check "app SMTP_HOST is the local sink" "[[ -n '$vpid' ]] && proc_env $vpid | grep -qx SMTP_HOST=127.0.0.1"
 	check "app DATABASE_PATH is this run's DB" "[[ -n '$vpid' ]] && proc_env $vpid | grep -qx 'DATABASE_PATH=$DB'"

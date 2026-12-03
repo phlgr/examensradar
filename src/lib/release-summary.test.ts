@@ -183,7 +183,7 @@ describe("officeStatus", () => {
 	});
 
 	test("before the first sitting only the upcoming one is known", () => {
-		const status = statusAt("köln", [], new Date("2026-01-10T12:00:00"));
+		const status = statusAt("koeln", [], new Date("2026-01-10T12:00:00"));
 		if (status.kind !== "upcoming") throw new Error(status.kind);
 		expect(startOf(status.entry.sitting)).toBe("2026-01-22");
 		expect(status.entry.results).toMatchObject({ exact: false });

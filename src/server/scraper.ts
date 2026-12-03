@@ -7,13 +7,13 @@ import {
 	recordScrapeSuccess,
 	recordSelectorMatch,
 } from "@/db";
+import { kickMailOutbox } from "./mail-outbox";
 import {
 	type Extraction,
 	extractContent,
 	fetchPage,
 	hashContent,
-} from "@/lib/scraper";
-import { kickMailOutbox } from "./mail-outbox";
+} from "./scrape-page";
 
 const DEFAULT_INTERVAL_MS = 5 * 60_000;
 

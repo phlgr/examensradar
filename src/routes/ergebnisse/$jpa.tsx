@@ -37,13 +37,13 @@ import {
 } from "@/lib/release-summary";
 import {
 	faqJsonLd,
-	jpaParam,
 	jpaPath,
 	jsonLd,
 	officeLongName,
 	SITE_URL,
 	seo,
 } from "@/lib/seo";
+import { daysUntil } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { getOfficeData } from "@/server/public-data";
 
@@ -131,11 +131,6 @@ function resultsDate({ sitting, results }: TimelineEntry, currentYear: number) {
 		: dayMonthYear(results.date, currentYear);
 }
 
-const MS_PER_DAY = 86_400_000;
-
-const daysFrom = (now: Date, date: Date) =>
-	Math.ceil((date.getTime() - now.getTime()) / MS_PER_DAY);
-
 type NextResults =
 	| { kind: "expected"; date: Date; exact: boolean; sitting?: ExamSitting }
 	| { kind: "overdue"; daysUntil: number }
@@ -177,7 +172,7 @@ function ResultsCell({
 	let sub: ReactNode = null;
 	switch (next.kind) {
 		case "expected": {
-			const days = daysFrom(now, next.date);
+			const days = daysUntil(now, next.date);
 			const relative = next.exact
 				? relativeLabel(days)
 				: relativeLabel(days).replace(/^in /, "in ca. ");
@@ -253,7 +248,7 @@ function ExamsCell({ entry, now }: { entry: TimelineEntry; now: Date }) {
 	const today = localIsoDate(now);
 	const { days, start, end } = entry.sitting;
 	const written = days.filter((d) => d.date < today).length;
-	const relative = relativeLabel(daysFrom(now, new Date(`${start}T00:00`)));
+	const relative = relativeLabel(daysUntil(now, new Date(`${start}T00:00`)));
 	const sub =
 		days.length === 0
 			? running
@@ -405,7 +400,7 @@ function CalendarLink({
 	const { start } = sitting;
 	return (
 		<a
-			href={`/api/kalender/${jpaParam(jpaSlug)}/${start}`}
+			href={`/api/kalender/${jpaSlug}/${start}`}
 			download
 			onClick={() =>
 				trackEvent("calendar_download", {
@@ -679,8 +674,6 @@ function JpaPage() {
 					</p>
 					<SignupForm
 						jpas={jpas}
-						loading={false}
-						error={false}
 						jpa={{ kind: "fixed", jpaId: jpa.id }}
 						source="jpa"
 					/>

@@ -1,6 +1,5 @@
 import { type ExamSitting, resultMonthIndex } from "@/lib/exam-calendar";
-
-const MS_PER_DAY = 86_400_000;
+import { MS_PER_DAY, median } from "@/lib/time";
 
 const CLUSTER_GAP_DAYS = 7;
 
@@ -31,14 +30,6 @@ function dateOnly(date: Date): Date {
 
 function addDays(date: Date, days: number): Date {
 	return new Date(date.getTime() + Math.round(days) * MS_PER_DAY);
-}
-
-function median(values: number[]): number {
-	const sorted = [...values].sort((a, b) => a - b);
-	const mid = Math.floor(sorted.length / 2);
-	return sorted.length % 2 === 0
-		? (sorted[mid - 1] + sorted[mid]) / 2
-		: sorted[mid];
 }
 
 function lastWorkingDayOfMonth(monthIndex: number): Date {

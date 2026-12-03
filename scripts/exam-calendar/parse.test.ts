@@ -299,7 +299,7 @@ describe("mergeLand", () => {
 
 	test("unions the offices' sittings by start", () => {
 		const { sittings } = mergeLand([
-			office("köln", [
+			office("koeln", [
 				{ url: "k", year: 2027, result: { sittings: [jan, feb] } },
 			]),
 			office("hamm", [{ url: "h", year: 2027, result: { sittings: [jan] } }]),
@@ -311,7 +311,7 @@ describe("mergeLand", () => {
 		const other = sitting("2027-01-21", "2027-01-28");
 		expect(() =>
 			mergeLand([
-				office("köln", [{ url: "k", year: 2027, result: { sittings: [jan] } }]),
+				office("koeln", [{ url: "k", year: 2027, result: { sittings: [jan] } }]),
 				office("hamm", [
 					{ url: "h", year: 2027, result: { sittings: [other] } },
 				]),
@@ -323,14 +323,14 @@ describe("mergeLand", () => {
 		const unreadable = { url: "h", year: 2027, result: { error: "scrambled" } };
 		const { sittings, warnings } = mergeLand([
 			office("hamm", [unreadable]),
-			office("köln", [{ url: "k", year: 2027, result: { sittings: [jan] } }]),
+			office("koeln", [{ url: "k", year: 2027, result: { sittings: [jan] } }]),
 		]);
 		expect(sittings).toEqual([jan]);
 		expect(warnings).toHaveLength(1);
 		expect(() =>
 			mergeLand([
 				office("hamm", [unreadable]),
-				office("köln", [{ url: "k", year: 2028, result: { sittings: [] } }]),
+				office("koeln", [{ url: "k", year: 2028, result: { sittings: [] } }]),
 			]),
 		).toThrow("scrambled");
 	});
@@ -338,7 +338,7 @@ describe("mergeLand", () => {
 	test("keeps earlier sittings that the source no longer lists", () => {
 		const july = sitting("2026-07-20", "2026-07-30");
 		const fresh = [
-			office("thüringen", [
+			office("thueringen", [
 				{ url: "t", year: null, result: { sittings: [feb] } },
 			]),
 		];

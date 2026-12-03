@@ -14,7 +14,8 @@ import {
 import { type BunSQLiteDatabase, drizzle } from "drizzle-orm/bun-sqlite";
 import { normalizeEmail } from "@/lib/email";
 import type { Land } from "@/lib/laender";
-import { CONFIRM_TTL_HOURS } from "@/lib/mail-templates";
+import { CONFIRM_TTL_HOURS } from "@/server/mail-templates";
+import type { MailKind } from "./schema.ts";
 import * as schema from "./schema.ts";
 
 type JPA = typeof schema.jpa.$inferSelect;
@@ -50,6 +51,15 @@ export const getJpaById = async (id: string): Promise<JPA | null> => {
 		.select()
 		.from(schema.jpa)
 		.where(eq(schema.jpa.id, id))
+		.get();
+	return result || null;
+};
+
+export const getJpaBySlug = async (slug: string): Promise<JPA | null> => {
+	const result = await db
+		.select()
+		.from(schema.jpa)
+		.where(eq(schema.jpa.slug, slug))
 		.get();
 	return result || null;
 };
@@ -587,7 +597,12 @@ export const leaseDueMails = async (
 						.select({ id: schema.mailOutbox.id })
 						.from(schema.mailOutbox)
 						.where(due)
-						.orderBy(asc(schema.mailOutbox.nextAttemptAt))
+						// Transactional mail first: a confirm link must not wait
+						// behind a release going out to every subscriber.
+						.orderBy(
+							sql`${schema.mailOutbox.kind} = 'results'`,
+							asc(schema.mailOutbox.nextAttemptAt),
+						)
 						.limit(limit),
 				),
 			),
@@ -600,10 +615,14 @@ export const leaseDueMails = async (
 	const rows = await db
 		.select({
 			id: schema.mailOutbox.id,
+			kind: schema.mailOutbox.kind,
 			attempts: schema.mailOutbox.attempts,
+			subscriberId: schema.subscriber.id,
 			email: schema.subscriber.email,
 			manageToken: schema.subscriber.manageToken,
 			unsubscribeToken: schema.subscriber.unsubscribeToken,
+			confirmToken: schema.subscriber.confirmToken,
+			confirmExpiresAt: schema.subscriber.confirmExpiresAt,
 			confirmedAt: schema.subscriber.confirmedAt,
 			unsubscribedAt: schema.subscriber.unsubscribedAt,
 			bouncedAt: schema.subscriber.bouncedAt,
@@ -616,7 +635,7 @@ export const leaseDueMails = async (
 			schema.subscriber,
 			eq(schema.mailOutbox.subscriberId, schema.subscriber.id),
 		)
-		.innerJoin(
+		.leftJoin(
 			schema.notificationLog,
 			eq(schema.mailOutbox.releaseId, schema.notificationLog.id),
 		)
@@ -631,9 +650,23 @@ export const leaseDueMails = async (
 
 	return rows.map(({ confirmedAt, unsubscribedAt, bouncedAt, ...row }) => ({
 		...row,
-		active:
-			subscriberStatus({ confirmedAt, unsubscribedAt, bouncedAt }) === "active",
+		status: subscriberStatus({ confirmedAt, unsubscribedAt, bouncedAt }),
 	}));
+};
+
+/** Queues one transactional mail; results mail is queued by `claimScrapeChange`. */
+export const enqueueMail = async (
+	subscriberId: string,
+	kind: Exclude<MailKind, "results">,
+): Promise<void> => {
+	const now = new Date();
+	await db.insert(schema.mailOutbox).values({
+		id: crypto.randomUUID(),
+		kind,
+		subscriberId,
+		nextAttemptAt: now,
+		createdAt: now,
+	});
 };
 
 export type MailOutcome =

@@ -3,13 +3,26 @@ import {
 	type ExamSubject,
 	MONTHS,
 } from "@/lib/exam-calendar";
-import { jpaParam } from "@/lib/seo";
 
 const SUBJECT_LABEL: Record<ExamSubject, string> = {
 	ZR: "Zivilrecht (ZR)",
 	ÖR: "Öffentliches Recht (ÖR)",
 	SR: "Strafrecht (SR)",
 };
+
+/**
+ * Part of the results event's UID. Keep it stable: calendar apps match a
+ * re-imported event to the one they already have by UID.
+ */
+const uidPart = (name: string) =>
+	name
+		.toLowerCase()
+		.replace(/ä/g, "ae")
+		.replace(/ö/g, "oe")
+		.replace(/ü/g, "ue")
+		.replace(/ß/g, "ss")
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");
 
 const MAX_OCTETS = 75;
 const encoder = new TextEncoder();
@@ -116,7 +129,7 @@ export function sittingCalendar({
 				);
 
 	const results = allDay(
-		`results-${compactDate(start)}-${jpaParam(jpaName)}@examensradar.de`,
+		`results-${compactDate(start)}-${uidPart(jpaName)}@examensradar.de`,
 		localDate(expectedResults),
 		[
 			`SUMMARY:${escapeText(`Ergebnisse 1. Examen voraussichtlich (${jpaName})`)}`,

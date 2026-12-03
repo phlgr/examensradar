@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fieldClass, labelClass } from "@/components/ui/input";
 import { noindex } from "@/lib/seo";
+import { trpc } from "@/lib/trpc";
 
 export const Route = createFileRoute("/admin/login")({
 	head: () => ({ meta: [{ title: "Admin Login | Examensradar" }, noindex] }),
@@ -14,33 +15,19 @@ export const Route = createFileRoute("/admin/login")({
 function AdminLoginPage() {
 	const navigate = useNavigate();
 	const [password, setPassword] = useState("");
-	const [error, setError] = useState("");
-	const [isLoading, setIsLoading] = useState(false);
+	const login = trpc.admin.login.useMutation({
+		onSuccess: () => navigate({ to: "/admin" }),
+	});
+	const isLoading = login.isPending;
+	const error = !login.error
+		? ""
+		: login.error.data?.code === "UNAUTHORIZED"
+			? "Falsches Passwort"
+			: "Ein Fehler ist aufgetreten";
 
-	const handleSubmit = async (e: React.FormEvent) => {
+	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
-		setError("");
-		setIsLoading(true);
-
-		try {
-			const response = await fetch("/api/admin/login", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ password }),
-			});
-
-			if (response.ok) {
-				navigate({ to: "/admin" });
-			} else {
-				setError("Falsches Passwort");
-			}
-		} catch {
-			setError("Ein Fehler ist aufgetreten");
-		} finally {
-			setIsLoading(false);
-		}
+		if (password) login.mutate({ password });
 	};
 
 	return (

@@ -15,7 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fieldClass, labelClass } from "@/components/ui/input";
 import { LAENDER, type Land } from "@/lib/laender";
-import { noindex } from "@/lib/seo";
+import { noindex, SLUG_PATTERN } from "@/lib/seo";
+import { MS_PER_DAY } from "@/lib/time";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import type { CheckOutcome } from "@/server/scraper";
@@ -45,30 +46,21 @@ export const Route = createFileRoute("/admin/")({
 });
 
 function useAdminAuth() {
-	const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 	const navigate = useNavigate();
+	const session = trpc.admin.session.useQuery(undefined, { retry: false });
+	const isAuthenticated = session.isPending
+		? null
+		: (session.data?.authenticated ?? false);
 
 	useEffect(() => {
-		fetch("/api/admin/check")
-			.then((res) => res.json())
-			.then((data) => {
-				setIsAuthenticated(data.authenticated);
-				if (!data.authenticated) {
-					navigate({ to: "/admin/login" });
-				}
-			})
-			.catch(() => {
-				setIsAuthenticated(false);
-				navigate({ to: "/admin/login" });
-			});
-	}, [navigate]);
+		if (isAuthenticated === false) navigate({ to: "/admin/login" });
+	}, [isAuthenticated, navigate]);
 
-	const logout = async () => {
-		await fetch("/api/admin/logout", { method: "POST" });
-		navigate({ to: "/admin/login" });
-	};
+	const logoutMutation = trpc.admin.logout.useMutation({
+		onSettled: () => navigate({ to: "/admin/login" }),
+	});
 
-	return { isAuthenticated, logout };
+	return { isAuthenticated, logout: () => logoutMutation.mutate() };
 }
 
 function AdminPage() {
@@ -336,7 +328,7 @@ function AdminPage() {
 }
 
 const daysAgo = (date: Date) => {
-	const days = Math.floor((Date.now() - new Date(date).getTime()) / 86_400_000);
+	const days = Math.floor((Date.now() - new Date(date).getTime()) / MS_PER_DAY);
 	if (days === 0) return "heute";
 	return days === 1 ? "vor 1 Tag" : `vor ${days} Tagen`;
 };
@@ -457,6 +449,8 @@ function JpaForm({
 						value={slug}
 						onChange={(e) => setSlug(e.target.value)}
 						required
+						pattern={SLUG_PATTERN.source}
+						title="Nur a–z, 0–9 und Bindestriche, z. B. koeln"
 						className={fieldClass}
 						placeholder="z.B. bayern"
 					/>

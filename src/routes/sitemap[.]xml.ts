@@ -1,24 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getJpas, getNotificationHistory } from "@/db";
 import { examCalendarFor } from "@/lib/exam-calendar";
-import { summarizeReleases } from "@/lib/release-summary";
 import { jpaPath, latestDate, officeLastmod, SITE_URL } from "@/lib/seo";
+import { loadOffices } from "@/server/offices";
 
 export const Route = createFileRoute("/sitemap.xml")({
 	server: {
 		handlers: {
 			GET: async () => {
-				const [jpas, history] = await Promise.all([
-					getJpas(),
-					getNotificationHistory(),
-				]);
-				const summaries = summarizeReleases(history, new Date());
+				const { jpas, summaryOf } = await loadOffices();
 				const lastmodOf = (date: Date | undefined) =>
 					date ? `<lastmod>${date.toISOString().slice(0, 10)}</lastmod>` : "";
 				const offices = jpas.map((jpa) => ({
 					path: jpaPath(jpa.slug),
 					lastmod: officeLastmod(
-						summaries.find((s) => s.slug === jpa.slug)?.lastRelease,
+						summaryOf(jpa.slug)?.lastRelease,
 						examCalendarFor(jpa.slug)?.stand,
 						jpa.createdAt,
 					),

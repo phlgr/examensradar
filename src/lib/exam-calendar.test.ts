@@ -10,7 +10,7 @@ import {
 } from "./exam-calendar.ts";
 import { examTimeline } from "./release-summary.ts";
 
-const sittings = examCalendarFor("köln")?.sittings ?? [];
+const sittings = examCalendarFor("koeln")?.sittings ?? [];
 const sittingStarting = (date: string) => {
 	const found = sittings.find((s) => s.start === date);
 	if (!found) throw new Error(`no sitting starting ${date}`);
@@ -42,7 +42,7 @@ describe("exam calendar", () => {
 
 	test("offices of one Land share its calendar", () => {
 		expect(examCalendarFor("hamm")?.sittings).toBe(sittings);
-		expect(examCalendarFor("düsseldorf")?.sittings).toBe(sittings);
+		expect(examCalendarFor("duesseldorf")?.sittings).toBe(sittings);
 		expect(examCalendarFor("hamm")).toMatchObject({
 			land: "Nordrhein-Westfalen",
 			sharedWithLand: true,
@@ -137,7 +137,7 @@ describe("examTimeline", () => {
 	});
 
 	test("without history only the month is known", () => {
-		const timeline = examTimeline("köln", [], new Date("2026-10-05T12:00:00"));
+		const timeline = examTimeline("koeln", [], new Date("2026-10-05T12:00:00"));
 		expect(timeline?.entries.length).toBeGreaterThan(0);
 		for (const entry of timeline?.entries ?? []) {
 			expect(entry.results.kind).toBe("expected");

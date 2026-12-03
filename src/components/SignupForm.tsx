@@ -6,9 +6,7 @@ import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 
 interface SignupFormProps {
-	jpas: Array<{ id: string; name: string }> | undefined;
-	loading: boolean;
-	error: boolean;
+	jpas: Array<{ id: string; name: string }>;
 	jpa: JpaChoice;
 	source: "landing" | "subscriptions" | "jpa";
 }
@@ -19,18 +17,12 @@ type JpaChoice =
 
 const heroFieldClass = cn(fieldClass, "h-12");
 
-export function SignupForm({
-	jpas,
-	loading,
-	error,
-	jpa,
-	source,
-}: SignupFormProps) {
+export function SignupForm({ jpas, jpa, source }: SignupFormProps) {
 	const { jpaId } = jpa;
 	const [email, setEmail] = useState("");
 	const successRef = useRef<HTMLDivElement>(null);
 
-	const jpaName = jpas?.find((jpa) => jpa.id === jpaId)?.name ?? "";
+	const jpaName = jpas.find((jpa) => jpa.id === jpaId)?.name ?? "";
 
 	const subscribe = trpc.email.subscribe.useMutation({
 		onSuccess: () => trackEvent("email_subscribe", { jpa: jpaName, source }),
@@ -40,12 +32,7 @@ export function SignupForm({
 		if (subscribe.isSuccess) successRef.current?.focus();
 	}, [subscribe.isSuccess]);
 
-	const canSubmit =
-		jpaId !== "" &&
-		email.includes("@") &&
-		!subscribe.isPending &&
-		!loading &&
-		!error;
+	const canSubmit = jpaId !== "" && email.includes("@") && !subscribe.isPending;
 
 	if (subscribe.isSuccess) {
 		return (
@@ -97,15 +84,13 @@ export function SignupForm({
 								id="signup-jpa"
 								value={jpaId}
 								onChange={(event) => jpa.onChange(event.target.value)}
-								disabled={loading || error || !jpas?.length}
+								disabled={!jpas.length}
 								className={cn(
 									heroFieldClass,
 									"appearance-none pr-10 font-medium cursor-pointer",
 								)}
 							>
-								{loading && <option value="">Wird geladen …</option>}
-								{error && <option value="">Nicht verfügbar</option>}
-								{jpas?.map((jpa) => (
+								{jpas.map((jpa) => (
 									<option key={jpa.id} value={jpa.id}>
 										{jpa.name}
 									</option>
@@ -138,7 +123,7 @@ export function SignupForm({
 				<div className="sm:self-end">
 					<button
 						type="submit"
-						disabled={subscribe.isPending || loading || error || jpaId === ""}
+						disabled={subscribe.isPending || jpaId === ""}
 						className="group h-12 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-md bg-ink px-5 text-[15px] font-semibold text-sheet transition-colors hover:bg-seal disabled:cursor-not-allowed disabled:bg-ink/25 cursor-pointer"
 					>
 						{subscribe.isPending ? (
@@ -153,11 +138,9 @@ export function SignupForm({
 				</div>
 			</div>
 
-			{error || subscribe.isError ? (
+			{subscribe.isError ? (
 				<p role="alert" className="mt-4 text-sm font-medium text-seal">
-					{error
-						? "Die Prüfungsämter konnten nicht geladen werden. Bitte lade die Seite neu."
-						: "Das hat leider nicht geklappt. Bitte versuch es noch einmal."}
+					Das hat leider nicht geklappt. Bitte versuch es noch einmal.
 				</p>
 			) : (
 				<p className="mt-4 text-[13px] text-ink/60 leading-relaxed">

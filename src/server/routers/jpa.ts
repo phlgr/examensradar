@@ -6,26 +6,20 @@ import {
 	dropScrapeBaseline,
 	getJpaById,
 	getJpas,
-	getNotificationHistory,
 	getScrapeStates,
 	getSubscriptionCountsByJpa,
 	updateJpa,
 } from "@/db";
 import { LAENDER } from "@/lib/laender";
-import { publicSummary, summarizeReleases } from "@/lib/release-summary";
+import { SLUG_PATTERN } from "@/lib/seo";
 import { checkJpa } from "../scraper";
-import { adminProcedure, publicProcedure, router } from "../trpc";
+import { adminProcedure, router } from "../trpc";
+
+const slugInput = z
+	.string()
+	.regex(SLUG_PATTERN, "Slug: nur a–z, 0–9 und Bindestriche, z. B. koeln");
 
 export const jpaRouter = router({
-	getAll: publicProcedure.query(async () =>
-		(await getJpas()).map(({ id, slug, name, websiteUrl }) => ({
-			id,
-			slug,
-			name,
-			websiteUrl,
-		})),
-	),
-
 	adminList: adminProcedure.query(() => getJpas()),
 
 	getById: adminProcedure
@@ -36,7 +30,7 @@ export const jpaRouter = router({
 		.input(
 			z.object({
 				name: z.string().min(1),
-				slug: z.string().min(1),
+				slug: slugInput,
 				websiteUrl: z.string().url().nullable().optional(),
 				scrapeUrl: z.string().url().nullable().optional(),
 				scrapeSelector: z.string().min(1).nullable().optional(),
@@ -54,7 +48,7 @@ export const jpaRouter = router({
 			z.object({
 				id: z.string(),
 				name: z.string().min(1).optional(),
-				slug: z.string().min(1).optional(),
+				slug: slugInput.optional(),
 				websiteUrl: z.string().url().nullable().optional(),
 				scrapeUrl: z.string().url().nullable().optional(),
 				scrapeSelector: z.string().min(1).nullable().optional(),
@@ -111,10 +105,4 @@ export const jpaRouter = router({
 			}
 			return checkJpa(jpa);
 		}),
-
-	getSummaries: publicProcedure.query(async () =>
-		summarizeReleases(await getNotificationHistory(), new Date()).map(
-			publicSummary,
-		),
-	),
 });
