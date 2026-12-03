@@ -37,7 +37,6 @@ import {
 } from "@/lib/release-summary";
 import {
 	faqJsonLd,
-	jpaParam,
 	jpaPath,
 	jsonLd,
 	officeLongName,
@@ -401,7 +400,7 @@ function CalendarLink({
 	const { start } = sitting;
 	return (
 		<a
-			href={`/api/kalender/${jpaParam(jpaSlug)}/${start}`}
+			href={`/api/kalender/${jpaSlug}/${start}`}
 			download
 			onClick={() =>
 				trackEvent("calendar_download", {

@@ -153,7 +153,7 @@ describe("predictNextRelease", () => {
 });
 
 describe("predictNextRelease with the exam calendar", () => {
-	const sittings = examCalendarFor("köln")?.sittings ?? [];
+	const sittings = examCalendarFor("koeln")?.sittings ?? [];
 	const ymd = (date: Date) =>
 		`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 

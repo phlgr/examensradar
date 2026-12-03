@@ -1,8 +1,7 @@
 import { isIP } from "node:net";
-import { getTrackedMail } from "@/db";
+import { getJpaBySlug, getTrackedMail } from "@/db";
 import { RYBBIT_HOST, RYBBIT_SITE_ID } from "@/lib/analytics";
 import { appUrl } from "./app-url";
-import { getOfficeByParam } from "./offices";
 
 /** Link kinds a mail can carry; only the results button for now. */
 type Link = "results";
@@ -71,7 +70,7 @@ export async function followResultsLink(
 	jpaSlug: string,
 	clicker?: Clicker,
 ): Promise<{ location: string; reported?: Promise<void> }> {
-	const jpa = await getOfficeByParam(jpaSlug);
+	const jpa = await getJpaBySlug(jpaSlug);
 	if (!jpa?.websiteUrl) return { location: appUrl() };
 
 	const reported = clicker

@@ -33,14 +33,14 @@ const SOURCES: Source[] = [
 		documents: /Jahresübersicht\s+(?<year>\d{4})/,
 	},
 	{
-		slug: "köln",
+		slug: "koeln",
 		land: "Nordrhein-Westfalen",
 		pageUrl:
 			"https://www.olg-koeln.nrw.de/aufgaben/justizpruefungsamt/003_staatl-pflichtfachpruefung/003_aufsichtsarbeiten/002_terminuebersicht_2026/",
 		documents: /Klausurtermine\s+(?<year>\d{4})/,
 	},
 	{
-		slug: "düsseldorf",
+		slug: "duesseldorf",
 		land: "Nordrhein-Westfalen",
 		pageUrl:
 			"https://www.olg-duesseldorf.nrw.de/aufgaben/pruefungsamt/06jpa-a-z/06aufsichtsarbeiten/",
@@ -75,7 +75,7 @@ const SOURCES: Source[] = [
 		documents: /Terminplan[ _](?<year>\d{4})[ _]Neurecht/,
 	},
 	{
-		slug: "baden-württemberg",
+		slug: "baden-wuerttemberg",
 		land: "Baden-Württemberg",
 		pageUrl:
 			"https://jum.baden-wuerttemberg.de/de/justiz/justizpruefungsamt/juristenausbildung-und-pruefungen/staatspruefung-in-der-ersten-juristischen-pruefung",
@@ -90,7 +90,7 @@ const SOURCES: Source[] = [
 		section: [/Prüfungstage der schriftlichen Prüfung/, /Hinweis/],
 	},
 	{
-		slug: "thüringen",
+		slug: "thueringen",
 		land: "Thüringen",
 		pageUrl: "https://justiz.thueringen.de/jpa/pflichtfachpruefung",
 		documents: "page",

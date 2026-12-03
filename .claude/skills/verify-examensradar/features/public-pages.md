@@ -34,6 +34,6 @@ Preconditions: baseline. The seed has mock NRW publications in `notification_log
 
 ## Gotchas
 
-- URL params are transliterated from the slug (`jpaParam` in `src/lib/seo.ts`): `düsseldorf` becomes `/ergebnisse/duesseldorf`, `köln` becomes `/ergebnisse/koeln`.
+- The URL param is the stored slug as-is (ASCII, `SLUG_PATTERN` in `src/lib/seo.ts`): `/ergebnisse/duesseldorf`, `/ergebnisse/koeln`. Migration `0012` converted the old umlaut slugs; the URLs did not change.
 - `sitemap.xml` and `llms.txt` build absolute URLs from the hardcoded `SITE_URL` (`https://examensradar.de`), not `APP_URL`, so they never point at the verify instance.
 - Driven on 2026-11-05 with an ad-hoc script (office pages, no-history state); the crawler files are in `journeys/exam-calendar.ts`. There is no journey for the office and index pages themselves yet.

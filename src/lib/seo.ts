@@ -1,18 +1,13 @@
 export const SITE_URL = "https://examensradar.de";
 export const SITE_NAME = "Examensradar";
 
-export function jpaParam(slug: string): string {
-	return slug
-		.toLowerCase()
-		.replace(/ä/g, "ae")
-		.replace(/ö/g, "oe")
-		.replace(/ü/g, "ue")
-		.replace(/ß/g, "ss")
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-|-$/g, "");
-}
+/**
+ * An office slug is its URL segment as-is (`koeln`, `baden-wuerttemberg`):
+ * lowercase ASCII words joined by hyphens. Enforced on admin input.
+ */
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const jpaPath = (slug: string) => `/ergebnisse/${jpaParam(slug)}`;
+export const jpaPath = (slug: string) => `/ergebnisse/${slug}`;
 
 export const formatLongDate = (date: Date) =>
 	date.toLocaleDateString("de-DE", {

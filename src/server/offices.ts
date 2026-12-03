@@ -1,6 +1,5 @@
 import { getJpas, getNotificationHistory } from "@/db";
 import { summarizeReleases } from "@/lib/release-summary";
-import { jpaParam } from "@/lib/seo";
 
 /**
  * Every office with its release summary: the one read model behind the public
@@ -20,12 +19,3 @@ export async function loadOffices(now = new Date()) {
 		now,
 	};
 }
-
-/** The office an `/ergebnisse/<param>`-style URL param names, if any. */
-export const findByParam = <T extends { slug: string }>(
-	jpas: T[],
-	param: string,
-): T | undefined => jpas.find((jpa) => jpaParam(jpa.slug) === param);
-
-export const getOfficeByParam = async (param: string) =>
-	findByParam(await getJpas(), param);

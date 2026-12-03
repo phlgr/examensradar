@@ -6,7 +6,7 @@ import {
 	olderReleases,
 	publicSummary,
 } from "@/lib/release-summary";
-import { findByParam, loadOffices } from "./offices";
+import { loadOffices } from "./offices";
 
 async function loadPublic() {
 	const { jpas, summaries, summaryOf, now } = await loadOffices();
@@ -41,10 +41,10 @@ export const getFooterOffices = createServerFn({ method: "GET" }).handler(
 );
 
 export const getOfficeData = createServerFn({ method: "GET" })
-	.validator((param: string) => param)
-	.handler(async ({ data: param }) => {
+	.validator((slug: string) => slug)
+	.handler(async ({ data: slug }) => {
 		const { jpas, summaryOf, now } = await loadPublic();
-		const jpa = findByParam(jpas, param);
+		const jpa = jpas.find((office) => office.slug === slug);
 		if (!jpa) return null;
 		const summary = summaryOf(jpa.slug);
 		const dates = summary?.dates ?? [];

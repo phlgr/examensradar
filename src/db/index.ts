@@ -55,6 +55,15 @@ export const getJpaById = async (id: string): Promise<JPA | null> => {
 	return result || null;
 };
 
+export const getJpaBySlug = async (slug: string): Promise<JPA | null> => {
+	const result = await db
+		.select()
+		.from(schema.jpa)
+		.where(eq(schema.jpa.slug, slug))
+		.get();
+	return result || null;
+};
+
 export const createJpa = async (data: {
 	name: string;
 	slug: string;

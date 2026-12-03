@@ -1,6 +1,5 @@
 import { examCalendarFor, formatSittingRange } from "@/lib/exam-calendar";
 import { resultsSentence, resultsSubject } from "@/lib/mail-copy";
-import { jpaParam } from "@/lib/seo";
 import { appUrl } from "./app-url";
 import type { Mail } from "./mail";
 
@@ -49,7 +48,7 @@ const unsubscribePostUrl = (token: string) =>
  * URL, so the redirect cannot be abused.
  */
 export const trackedResultsUrl = (jpaSlug: string) =>
-	`${appUrl()}/r/${jpaParam(jpaSlug)}`;
+	`${appUrl()}/r/${jpaSlug}`;
 
 function escapeHtml(value: string): string {
 	return value
@@ -162,7 +161,7 @@ export function calendarOffers(
 			.slice(0, OFFERED_SITTINGS)
 			.map((sitting) => ({
 				label: formatSittingRange(sitting),
-				url: `${appUrl()}/api/kalender/${jpaParam(jpaSlug)}/${sitting.start}`,
+				url: `${appUrl()}/api/kalender/${jpaSlug}/${sitting.start}`,
 			}));
 		return links.length > 0 ? [{ jpaName, links }] : [];
 	});

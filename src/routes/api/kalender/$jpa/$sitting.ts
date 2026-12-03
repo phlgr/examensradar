@@ -4,7 +4,7 @@ import { sittingCalendar } from "@/lib/ics";
 import { expectedReleaseDate, medianReleaseOffset } from "@/lib/prediction";
 import { jpaPath } from "@/lib/seo";
 import { appUrl } from "@/server/app-url";
-import { findByParam, loadOffices } from "@/server/offices";
+import { loadOffices } from "@/server/offices";
 
 const asciiFileName = (month: string, year: string) =>
 	`klausuren-${month.toLowerCase().replace("ä", "ae")}-${year}.ics`;
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/kalender/$jpa/$sitting")({
 		handlers: {
 			GET: async ({ params }) => {
 				const { jpas, summaryOf, now } = await loadOffices();
-				const jpa = findByParam(jpas, params.jpa);
+				const jpa = jpas.find((office) => office.slug === params.jpa);
 				const sitting = jpa
 					? examCalendarFor(jpa.slug)?.sittings.find(
 							(s) => s.start === params.sitting,

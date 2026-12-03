@@ -7,7 +7,7 @@ import { SectionIntro } from "@/components/ui/heading";
 import { historyFaqs } from "@/lib/faq";
 import { groupByLand } from "@/lib/laender";
 import { formatDayMonth } from "@/lib/release-summary";
-import { faqJsonLd, jpaParam, jsonLd, SITE_URL, seo } from "@/lib/seo";
+import { faqJsonLd, jsonLd, SITE_URL, seo } from "@/lib/seo";
 import { getPublicData } from "@/server/public-data";
 
 export const Route = createFileRoute("/ergebnisse/")({
@@ -77,7 +77,7 @@ function ResultsIndexPage() {
 										<li key={jpa.slug}>
 											<Link
 												to="/ergebnisse/$jpa"
-												params={{ jpa: jpaParam(jpa.slug) }}
+												params={{ jpa: jpa.slug }}
 												className="group flex items-center gap-2 py-2.5"
 											>
 												<span className="flex-1 min-w-0">

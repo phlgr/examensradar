@@ -5,7 +5,7 @@ INSERT INTO jpa (id, slug, name, website_url, scrape_url, scrape_selector, land,
 VALUES
   (
     'jpa-olg-duesseldorf',
-    'düsseldorf',
+    'duesseldorf',
     'OLG Düsseldorf',
     'https://www.olg-duesseldorf.nrw.de/aufgaben/pruefungsamt/06aktuelles/index.php',
     'https://www.olg-duesseldorf.nrw.de/aufgaben/pruefungsamt/06aktuelles/index.php',
@@ -15,7 +15,7 @@ VALUES
   ),
   (
     'jpa-olg-koeln',
-    'köln',
+    'koeln',
     'OLG Köln',
     'https://www.olg-koeln.nrw.de/aufgaben/justizpruefungsamt/002_aktuelles/',
     'https://www.olg-koeln.nrw.de/aufgaben/justizpruefungsamt/002_aktuelles/',

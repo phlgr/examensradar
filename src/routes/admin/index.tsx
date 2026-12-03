@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fieldClass, labelClass } from "@/components/ui/input";
 import { LAENDER, type Land } from "@/lib/laender";
-import { noindex } from "@/lib/seo";
+import { noindex, SLUG_PATTERN } from "@/lib/seo";
 import { MS_PER_DAY } from "@/lib/time";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
@@ -449,6 +449,8 @@ function JpaForm({
 						value={slug}
 						onChange={(e) => setSlug(e.target.value)}
 						required
+						pattern={SLUG_PATTERN.source}
+						title="Nur a–z, 0–9 und Bindestriche, z. B. koeln"
 						className={fieldClass}
 						placeholder="z.B. bayern"
 					/>

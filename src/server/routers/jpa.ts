@@ -11,8 +11,13 @@ import {
 	updateJpa,
 } from "@/db";
 import { LAENDER } from "@/lib/laender";
+import { SLUG_PATTERN } from "@/lib/seo";
 import { checkJpa } from "../scraper";
 import { adminProcedure, router } from "../trpc";
+
+const slugInput = z
+	.string()
+	.regex(SLUG_PATTERN, "Slug: nur a–z, 0–9 und Bindestriche, z. B. koeln");
 
 export const jpaRouter = router({
 	adminList: adminProcedure.query(() => getJpas()),
@@ -25,7 +30,7 @@ export const jpaRouter = router({
 		.input(
 			z.object({
 				name: z.string().min(1),
-				slug: z.string().min(1),
+				slug: slugInput,
 				websiteUrl: z.string().url().nullable().optional(),
 				scrapeUrl: z.string().url().nullable().optional(),
 				scrapeSelector: z.string().min(1).nullable().optional(),
@@ -43,7 +48,7 @@ export const jpaRouter = router({
 			z.object({
 				id: z.string(),
 				name: z.string().min(1).optional(),
-				slug: z.string().min(1).optional(),
+				slug: slugInput.optional(),
 				websiteUrl: z.string().url().nullable().optional(),
 				scrapeUrl: z.string().url().nullable().optional(),
 				scrapeSelector: z.string().min(1).nullable().optional(),
