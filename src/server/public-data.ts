@@ -1,20 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getJpas, getNotificationHistory } from "@/db";
+import { getJpas } from "@/db";
 import {
 	examTimeline,
 	officeStatus,
 	olderReleases,
 	publicSummary,
-	summarizeReleases,
 } from "@/lib/release-summary";
-import { jpaParam } from "@/lib/seo";
+import { findByParam, loadOffices } from "./offices";
 
 async function loadPublic() {
-	const [jpas, history] = await Promise.all([
-		getJpas(),
-		getNotificationHistory(),
-	]);
-	const now = new Date();
+	const { jpas, summaries, summaryOf, now } = await loadOffices();
 	return {
 		jpas: jpas.map(({ id, slug, name, websiteUrl, land }) => ({
 			id,
@@ -23,11 +18,13 @@ async function loadPublic() {
 			websiteUrl,
 			land,
 		})),
-		summaries: summarizeReleases(history, now),
+		summaries,
+		summaryOf,
 		now,
 	};
 }
 
+/** Office list and release summaries for the landing, overview and manage pages. */
 export const getPublicData = createServerFn({ method: "GET" }).handler(
 	async () => {
 		const { jpas, summaries } = await loadPublic();
@@ -46,10 +43,10 @@ export const getFooterOffices = createServerFn({ method: "GET" }).handler(
 export const getOfficeData = createServerFn({ method: "GET" })
 	.validator((param: string) => param)
 	.handler(async ({ data: param }) => {
-		const { jpas, summaries, now } = await loadPublic();
-		const jpa = jpas.find((j) => jpaParam(j.slug) === param);
+		const { jpas, summaryOf, now } = await loadPublic();
+		const jpa = findByParam(jpas, param);
 		if (!jpa) return null;
-		const summary = summaries.find((s) => s.slug === jpa.slug);
+		const summary = summaryOf(jpa.slug);
 		const dates = summary?.dates ?? [];
 		const timeline = examTimeline(jpa.slug, dates, now);
 		const entries = timeline?.entries ?? [];

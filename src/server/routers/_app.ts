@@ -1,8 +1,10 @@
 import { router } from "../trpc";
+import { adminRouter } from "./admin";
 import { emailRouter } from "./email";
 import { jpaRouter } from "./jpa";
 
 export const appRouter = router({
+	admin: adminRouter,
 	email: emailRouter,
 	jpa: jpaRouter,
 });

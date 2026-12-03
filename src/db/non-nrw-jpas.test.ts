@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { expect, test } from "bun:test";
-import { extractContent } from "../lib/scraper.ts";
+import { extractContent } from "../server/scrape-page.ts";
 import { TEST_DB_PATH } from "../test-setup.ts";
 import { getJpas } from "./index.ts";
 

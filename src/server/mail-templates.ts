@@ -1,6 +1,8 @@
-import { examCalendarFor, formatSittingRange } from "./exam-calendar";
+import { examCalendarFor, formatSittingRange } from "@/lib/exam-calendar";
+import { resultsSentence, resultsSubject } from "@/lib/mail-copy";
+import { jpaParam } from "@/lib/seo";
+import { appUrl } from "./app-url";
 import type { Mail } from "./mail";
-import { jpaParam } from "./seo";
 
 export type MailContent = Omit<Mail, "to">;
 
@@ -27,14 +29,6 @@ const SERIF = "Georgia,'Times New Roman',serif";
 export const CONFIRM_TTL_HOURS = 1;
 const CONFIRM_TTL_LABEL =
 	CONFIRM_TTL_HOURS === 1 ? "eine Stunde" : `${CONFIRM_TTL_HOURS} Stunden`;
-
-export const resultsSubject = (jpaName: string) =>
-	`Neue Ergebnisse: ${jpaName}`;
-
-export const resultsSentence = <T>(jpaName: T) =>
-	["Das ", jpaName, " hat neue Examensergebnisse veröffentlicht."] as const;
-
-const appUrl = () => process.env.APP_URL || "https://examensradar.de";
 
 export interface MailTokens {
 	manage: string;

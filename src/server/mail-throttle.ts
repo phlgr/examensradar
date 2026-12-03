@@ -1,4 +1,4 @@
-import { normalizeEmail } from "./email";
+import { normalizeEmail } from "@/lib/email";
 
 interface Window {
 	count: number;

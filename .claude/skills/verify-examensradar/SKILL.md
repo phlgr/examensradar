@@ -24,7 +24,7 @@ $V/verify.sh launch myrun          # prints: ready: http://127.0.0.1:<port>  run
 2. Starts `scripts/sidecar.ts`. It runs an SMTP sink that accepts any auth and stores every message, plus an HTTP fixture at `$FIXTURE_URL` that serves `state/fixture.html` inside `<article id="results">`.
 3. Runs `scripts/migrate.ts` and `scripts/seed.ts` into `state/examensradar.db`. Then it nulls `scrape_url`/`scrape_selector` on all seeded JPAs and inserts the test JPA `jpa-verify-test` ("JPA Verifikation (Test)", slug `verify-test`), which watches the fixture.
 4. Starts `bunx --bun vite dev` in its own process group with explicit env: `DATABASE_PATH`, `APP_URL=$BASE_URL` (mail links point at this instance), `SMTP_HOST=127.0.0.1` + sink port, `ADMIN_PASSWORD=verify-admin`, and `SCRAPE_INTERVAL_MS=86400000`, so only the boot check runs. That check stores the fixture baseline.
-5. Reports **ready** only once `/api/trpc/jpa.getAll` serves the test JPA and the server log shows `[scraper] started`. If it isn't ready after 90 s, it prints the log tail and fails. Run `stop` afterwards anyway.
+5. Reports **ready** only once `/sitemap.xml` lists the test JPA and the server log shows `[scraper] started`. If it isn't ready after 90 s, it prints the log tail and fails. Run `stop` afterwards anyway.
 
 Run state (pids, DB, logs, mail) lives in `state/`. `state/env` holds `BASE_URL`, `DB`, `FIXTURE_URL`, `EVIDENCE_DIR` and `ADMIN_PASSWORD` for the other commands and for journeys.
 
@@ -59,7 +59,7 @@ bun $V/journeys/exam-calendar.ts myrun         # independent: its own Hamm signu
 - `proof(label)` writes a numbered screenshot plus an ARIA snapshot. `note(name, data)` writes JSON.
 - `mails(runId)` and `waitForMail(runId, to, /subject/)` read what the sink captured. Each entry is `{ n, to, subject, links }`, with links already decoded, so take the confirm, manage and unsubscribe URLs from there.
 
-To write a new journey, copy `journeys/subscribe-confirm.ts`. Use the locators from the matching `features/*.md`: labels, roles and button text, which are all German and literal. Use `example.test` addresses, with a different address for each new signup in the same run (the mail throttle in `src/lib/mail-throttle.ts` keys on address and IP).
+To write a new journey, copy `journeys/subscribe-confirm.ts`. Use the locators from the matching `features/*.md`: labels, roles and button text, which are all German and literal. Use `example.test` addresses, with a different address for each new signup in the same run (the mail throttle in `src/server/mail-throttle.ts` keys on address and IP).
 
 Other helpers:
 

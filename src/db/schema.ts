@@ -108,13 +108,22 @@ export const notificationLog = sqliteTable("notification_log", {
 const MAIL_STATUSES = ["pending", "sent", "failed", "skipped"] as const;
 export type MailStatus = (typeof MAIL_STATUSES)[number];
 
+/**
+ * `results` belongs to a release; the others are transactional mail for one
+ * subscriber and carry no release. Every mail is rendered at send time from
+ * the subscriber's current state, so a retry never sends a stale token.
+ */
+const MAIL_KINDS = ["results", "confirm", "welcome", "manage-link"] as const;
+export type MailKind = (typeof MAIL_KINDS)[number];
+
 export const mailOutbox = sqliteTable(
 	"mail_outbox",
 	{
 		id: text("id").primaryKey(),
-		releaseId: text("release_id")
-			.notNull()
-			.references(() => notificationLog.id, { onDelete: "cascade" }),
+		kind: text("kind", { enum: MAIL_KINDS }).notNull().default("results"),
+		releaseId: text("release_id").references(() => notificationLog.id, {
+			onDelete: "cascade",
+		}),
 		subscriberId: text("subscriber_id")
 			.notNull()
 			.references(() => subscriber.id, { onDelete: "cascade" }),

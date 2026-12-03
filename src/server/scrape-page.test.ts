@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { extractContent, hashContent } from "./scraper.ts";
+import { extractContent, hashContent } from "./scrape-page.ts";
 
 test("extractContent returns the inner HTML of the first match", () => {
 	const html = `<html><body>

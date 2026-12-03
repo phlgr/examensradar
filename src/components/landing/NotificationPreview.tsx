@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Radar } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { resultsSentence, resultsSubject } from "@/lib/mail-templates";
+import { resultsSentence, resultsSubject } from "@/lib/mail-copy";
 import type { ReleasePrediction } from "@/lib/prediction";
 import {
 	CONFIDENCE_LABEL,

@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { inferRouterOutputs } from "@trpc/server";
 import { ExternalLink, Loader2, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -18,7 +17,7 @@ import { PageSpinner } from "@/components/ui/spinner";
 import { trackEvent } from "@/lib/analytics";
 import { noindex } from "@/lib/seo";
 import { trpc } from "@/lib/trpc";
-import type { AppRouter } from "@/server/routers/_app";
+import { getPublicData } from "@/server/public-data";
 
 // The param must not make validateSearch throw: mail clients truncate links,
 // and a throw here replaces the whole page with the raw router error instead
@@ -33,10 +32,11 @@ export const Route = createFileRoute("/subscriptions/")({
 		meta: [{ title: "Benachrichtigungen verwalten | Examensradar" }, noindex],
 	}),
 	validateSearch,
+	loader: () => getPublicData(),
 	component: SubscriptionsPage,
 });
 
-type RouterOutputs = inferRouterOutputs<AppRouter>;
+type PublicData = Awaited<ReturnType<typeof getPublicData>>;
 
 const INVALID_LINK_FLAG = "examensradar_link_invalid";
 
@@ -64,11 +64,7 @@ function SubscriptionsPage() {
 	}, []);
 
 	const meQuery = trpc.email.me.useQuery(undefined, { retry: false });
-	// Owned here and passed down rather than queried in Managing/Signup: they
-	// share the batched request with `me` instead of waiting for it, and no
-	// second observer mounts later to refetch the then-stale data.
-	const jpasQuery = trpc.jpa.getAll.useQuery();
-	const summariesQuery = trpc.jpa.getSummaries.useQuery();
+	const { jpas, summaries } = Route.useLoaderData();
 
 	if (meQuery.isLoading || manage) return <PageSpinner />;
 
@@ -104,13 +100,13 @@ function SubscriptionsPage() {
 				)}
 
 				{me === null || me.unsubscribed ? (
-					<Signup signedOut={me === null} jpasQuery={jpasQuery} />
+					<Signup signedOut={me === null} jpas={jpas} />
 				) : (
 					<Managing
 						email={me.email}
 						jpaIds={me.jpas.map((jpa) => jpa.jpaId)}
-						jpasQuery={jpasQuery}
-						summariesQuery={summariesQuery}
+						jpas={jpas}
+						summaries={summaries}
 					/>
 				)}
 			</div>
@@ -118,33 +114,23 @@ function SubscriptionsPage() {
 	);
 }
 
-type JpasQuery = {
-	data: RouterOutputs["jpa"]["getAll"] | undefined;
-	isLoading: boolean;
-	isError: boolean;
-};
-type SummariesQuery = {
-	data: RouterOutputs["jpa"]["getSummaries"] | undefined;
-};
-
 function Managing({
 	email,
 	jpaIds,
-	jpasQuery,
-	summariesQuery,
+	jpas,
+	summaries,
 }: {
 	email: string;
 	jpaIds: string[];
-	jpasQuery: JpasQuery;
-	summariesQuery: SummariesQuery;
+	jpas: PublicData["jpas"];
+	summaries: PublicData["summaries"];
 }) {
 	const utils = trpc.useUtils();
 
-	const jpas = jpasQuery.data ?? [];
 	const search = useJpaSearch(jpas);
 	const subscribedJpaIds = new Set(jpaIds);
 	const summaryBySlug = new Map(
-		(summariesQuery.data ?? []).map((summary) => [summary.slug, summary]),
+		summaries.map((summary) => [summary.slug, summary]),
 	);
 
 	const jpaNameById = (id: string) =>
@@ -167,8 +153,6 @@ function Managing({
 	const signOut = trpc.email.signOut.useMutation({
 		onSuccess: () => window.location.reload(),
 	});
-
-	if (jpasQuery.isLoading) return <PageSpinner />;
 
 	return (
 		<>
@@ -280,23 +264,17 @@ function Managing({
 
 function Signup({
 	signedOut,
-	jpasQuery,
+	jpas,
 }: {
 	signedOut: boolean;
-	jpasQuery: JpasQuery;
+	jpas: PublicData["jpas"];
 }) {
-	const [jpaId, setJpaId] = useState("");
-
-	useEffect(() => {
-		if (!jpaId && jpasQuery.data?.[0]) setJpaId(jpasQuery.data[0].id);
-	}, [jpasQuery.data, jpaId]);
+	const [jpaId, setJpaId] = useState(jpas[0]?.id ?? "");
 
 	return (
 		<div className="max-w-xl">
 			<SignupForm
-				jpas={jpasQuery.data}
-				loading={jpasQuery.isLoading}
-				error={jpasQuery.isError}
+				jpas={jpas}
 				jpa={{ kind: "pick", jpaId, onChange: setJpaId }}
 				source="subscriptions"
 			/>

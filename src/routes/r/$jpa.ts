@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getClientIp } from "@/lib/client-ip";
+import { getClientIp } from "@/server/client-ip";
 import { followResultsLink, redirectTo } from "@/server/tracked-link";
 
 /** The results button in mails: redirects to the office, reports to Rybbit. */

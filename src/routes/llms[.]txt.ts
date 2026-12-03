@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getJpas, getNotificationHistory } from "@/db";
 import { formatSittingRange } from "@/lib/exam-calendar";
 import {
 	extraFaqs,
@@ -9,27 +8,19 @@ import {
 	resultsPhrase,
 } from "@/lib/faq";
 import { LAENDER } from "@/lib/laender";
-import {
-	examTimeline,
-	summarizeReleases,
-	type TimelineEntry,
-} from "@/lib/release-summary";
+import { examTimeline, type TimelineEntry } from "@/lib/release-summary";
 import { formatLongDate, jpaPath, SITE_URL } from "@/lib/seo";
+import { loadOffices } from "@/server/offices";
 
 /** llms.txt (https://llmstxt.org) */
 export const Route = createFileRoute("/llms.txt")({
 	server: {
 		handlers: {
 			GET: async () => {
-				const [jpas, history] = await Promise.all([
-					getJpas(),
-					getNotificationHistory(),
-				]);
-				const now = new Date();
-				const summaries = summarizeReleases(history, now);
+				const { jpas, summaries, summaryOf, now } = await loadOffices();
 
 				const offices = jpas.map((jpa) => {
-					const summary = summaries.find((s) => s.slug === jpa.slug);
+					const summary = summaryOf(jpa.slug);
 					const status = summary
 						? nextReleaseSentence(summary)
 						: "Noch keine Veröffentlichung erfasst.";
@@ -39,7 +30,7 @@ export const Route = createFileRoute("/llms.txt")({
 				const timelines = jpas.flatMap((jpa) => {
 					const timeline = examTimeline(
 						jpa.slug,
-						summaries.find((s) => s.slug === jpa.slug)?.dates ?? [],
+						summaryOf(jpa.slug)?.dates ?? [],
 						now,
 					);
 					return timeline

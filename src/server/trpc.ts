@@ -2,8 +2,8 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import superjson from "superjson";
 import { getSubscriberByManageToken } from "@/db";
-import { getAdminTokenFromRequest, verifyAdminToken } from "@/lib/admin-auth";
-import { getManageTokenFromRequest } from "@/lib/manage-auth";
+import { getAdminTokenFromRequest, verifyAdminToken } from "./admin-auth";
+import { getManageTokenFromRequest } from "./manage-auth";
 
 interface Context {
 	request: Request;

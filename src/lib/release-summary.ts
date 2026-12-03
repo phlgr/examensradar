@@ -15,6 +15,7 @@ import {
 	type ReleasePrediction,
 	releaseForSitting,
 } from "@/lib/prediction";
+import { daysUntil, MS_PER_DAY, median } from "@/lib/time";
 
 export interface HistoryEntry {
 	sentAt: Date | string | null;
@@ -41,16 +42,6 @@ export const publicSummary = ({
 	dates: _dates,
 	...summary
 }: JpaReleaseSummary): PublicReleaseSummary => summary;
-
-const MS_PER_DAY = 86_400_000;
-
-function median(values: number[]): number {
-	const sorted = [...values].sort((a, b) => a - b);
-	const mid = Math.floor(sorted.length / 2);
-	return sorted.length % 2 === 0
-		? Math.round((sorted[mid - 1] + sorted[mid]) / 2)
-		: sorted[mid];
-}
 
 export function summarizeReleases(
 	entries: HistoryEntry[],
@@ -86,11 +77,9 @@ export function summarizeReleases(
 			dates,
 			lastRelease: dates[0],
 			releaseCount: clusterReleases(dates).length,
-			typicalHour: median(dates.map((d) => d.getHours())),
+			typicalHour: Math.round(median(dates.map((d) => d.getHours()))),
 			prediction,
-			daysUntil: prediction
-				? Math.ceil((prediction.date.getTime() - now.getTime()) / MS_PER_DAY)
-				: null,
+			daysUntil: prediction ? daysUntil(now, prediction.date) : null,
 		});
 	}
 

@@ -1,11 +1,21 @@
 import {
+	enqueueMail,
 	getNextMailAttemptAt,
+	getSubscriberJpas,
 	leaseDueMails,
 	type MailOutcome,
 	settleMail,
 } from "@/db";
-import { MAIL_CONCURRENCY, trySend } from "@/lib/mail";
-import { renderResultsMail, trackedResultsUrl } from "@/lib/mail-templates";
+import { MAIL_CONCURRENCY, trySend } from "./mail";
+import {
+	calendarOffers,
+	type MailContent,
+	renderConfirmMail,
+	renderManageLinkMail,
+	renderResultsMail,
+	renderWelcomeMail,
+	trackedResultsUrl,
+} from "./mail-templates";
 
 const BATCH_SIZE = 50;
 const LEASE_MS = 5 * 60_000;
@@ -16,20 +26,45 @@ const RETRY_DELAYS_MS = [30_000, 120_000, 600_000, 1_800_000];
 type DueMail = Awaited<ReturnType<typeof leaseDueMails>>[number];
 type Clock = () => Date;
 
-async function attempt(row: DueMail, now: Clock): Promise<MailOutcome> {
-	if (!row.active || row.jpaName === null) return { kind: "skipped" };
+/**
+ * Renders the mail from the subscriber's state at send time, or null when it
+ * should no longer go out (unsubscribed, already confirmed, link expired, …).
+ */
+async function render(row: DueMail, now: Clock): Promise<MailContent | null> {
+	const tokens = { manage: row.manageToken, unsubscribe: row.unsubscribeToken };
 
-	const result = await trySend({
-		...renderResultsMail(
-			row.jpaName,
-			row.websiteUrl && row.jpaSlug ? trackedResultsUrl(row.jpaSlug) : null,
-			{
-				manage: row.manageToken,
-				unsubscribe: row.unsubscribeToken,
-			},
-		),
-		to: row.email,
-	});
+	switch (row.kind) {
+		case "results":
+			if (row.status !== "active" || row.jpaName === null) return null;
+			return renderResultsMail(
+				row.jpaName,
+				row.websiteUrl && row.jpaSlug ? trackedResultsUrl(row.jpaSlug) : null,
+				tokens,
+			);
+		case "confirm": {
+			const expired = !row.confirmExpiresAt || row.confirmExpiresAt <= now();
+			if (row.status !== "pending" || !row.confirmToken || expired) {
+				return null;
+			}
+			return renderConfirmMail(row.confirmToken);
+		}
+		case "welcome":
+			if (row.status !== "active") return null;
+			return renderWelcomeMail(
+				tokens,
+				calendarOffers(await getSubscriberJpas(row.subscriberId), now()),
+			);
+		case "manage-link":
+			if (row.status !== "active") return null;
+			return renderManageLinkMail(tokens);
+	}
+}
+
+async function attempt(row: DueMail, now: Clock): Promise<MailOutcome> {
+	const content = await render(row, now);
+	if (!content) return { kind: "skipped" };
+
+	const result = await trySend({ ...content, to: row.email });
 	if (result.ok) return { kind: "sent" };
 
 	const delay = RETRY_DELAYS_MS[row.attempts];
@@ -122,6 +157,14 @@ export function drainMailOutbox(now: Clock = () => new Date()): Promise<void> {
 		}
 	})();
 	return running;
+}
+
+/** Queues a transactional mail and starts delivering it right away. */
+export async function queueMail(
+	...args: Parameters<typeof enqueueMail>
+): Promise<void> {
+	await enqueueMail(...args);
+	kickMailOutbox();
 }
 
 export function kickMailOutbox(): void {

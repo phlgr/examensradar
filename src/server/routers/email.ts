@@ -13,39 +13,14 @@ import {
 	unsubscribeSubscriber,
 	upsertPendingSubscriber,
 } from "@/db";
-import { getClientIp } from "@/lib/client-ip";
-import { sendMail } from "@/lib/mail";
-import {
-	calendarOffers,
-	type MailTokens,
-	renderConfirmMail,
-	renderManageLinkMail,
-	renderWelcomeMail,
-} from "@/lib/mail-templates";
-import { allowMailTo } from "@/lib/mail-throttle";
+import { getClientIp } from "../client-ip";
+import { queueMail } from "../mail-outbox";
+import { allowMailTo } from "../mail-throttle";
 import {
 	buildClearManageCookie,
 	buildManageSessionCookie,
-} from "@/lib/manage-auth";
+} from "../manage-auth";
 import { manageProcedure, publicProcedure, router } from "../trpc";
-
-const tokensFor = (subscriber: {
-	manageToken: string;
-	unsubscribeToken: string;
-}): MailTokens => ({
-	manage: subscriber.manageToken,
-	unsubscribe: subscriber.unsubscribeToken,
-});
-
-const sendManageLinkUnawaited = (subscriber: {
-	email: string;
-	manageToken: string;
-	unsubscribeToken: string;
-}) =>
-	void sendMail({
-		...renderManageLinkMail(tokensFor(subscriber)),
-		to: subscriber.email,
-	});
 
 const emailInput = z.email().max(254);
 const tokenInput = z.string().min(16).max(64);
@@ -70,7 +45,7 @@ export const emailRouter = router({
 			const existing = await getSubscriberByEmail(input.email);
 
 			if (existing && subscriberStatus(existing) === "active") {
-				sendManageLinkUnawaited(existing);
+				await queueMail(existing.id, "manage-link");
 				return { ok: true };
 			}
 
@@ -80,11 +55,7 @@ export const emailRouter = router({
 				existing,
 			);
 			await addEmailSubscription(subscriber.id, jpa.id);
-
-			void sendMail({
-				...renderConfirmMail(subscriber.confirmToken),
-				to: subscriber.email,
-			});
+			await queueMail(subscriber.id, "confirm");
 
 			return { ok: true };
 		}),
@@ -117,19 +88,13 @@ export const emailRouter = router({
 				});
 			}
 
-			const jpas = await getSubscriberJpas(subscriber.id);
-
-			void sendMail({
-				...renderWelcomeMail(
-					tokensFor(subscriber),
-					calendarOffers(jpas, new Date()),
-				),
-				to: subscriber.email,
-			});
+			await queueMail(subscriber.id, "welcome");
 
 			return {
 				manageToken: subscriber.manageToken,
-				jpaNames: jpas.map((jpa) => jpa.jpaName),
+				jpaNames: (await getSubscriberJpas(subscriber.id)).map(
+					(jpa) => jpa.jpaName,
+				),
 			};
 		}),
 
@@ -142,7 +107,7 @@ export const emailRouter = router({
 			const subscriber = await getSubscriberByEmail(input.email);
 
 			if (subscriber && subscriberStatus(subscriber) === "active") {
-				sendManageLinkUnawaited(subscriber);
+				await queueMail(subscriber.id, "manage-link");
 			}
 
 			return { ok: true };
