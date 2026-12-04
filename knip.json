@@ -3,7 +3,7 @@
   "entry": [
     "src/server/plugins/*.ts",
     "src/**/*.test.{ts,tsx}",
-    ".claude/skills/*/scripts/**/*.ts"
+    "scripts/verify/**/*.ts"
   ],
   "tags": [
     "-lintignore"

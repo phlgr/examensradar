@@ -1,5 +1,5 @@
 // Journey: landing-page signup → confirm mail → /confirm → welcome mail.
-// See features/subscribe-confirm.md. Usage: bun subscribe-confirm.ts <run-id>
+// Usage: bun subscribe-confirm.ts <run-id>
 import { Database } from "bun:sqlite";
 import { check, open, waitForMail } from "../pw.ts";
 
@@ -72,13 +72,13 @@ try {
 	check(shared[0].text.includes("Examensradar"), "share sheet gets the invite text");
 
 	const shareRejects = (name: string | null) =>
-		page.evaluate((name) => {
+		page.evaluate((name: string | null) => {
 			Object.defineProperty(navigator, "share", {
 				configurable: true,
 				value: name === null ? undefined : async () => Promise.reject(new DOMException("stub", name)),
 			});
 		}, name);
-	await v.context.route("https://wa.me/**", (route) => route.fulfill({ body: "wa.me stub" }));
+	await v.context.route("https://wa.me/**", (route: { fulfill(r: { body: string }): Promise<void> }) => route.fulfill({ body: "wa.me stub" }));
 	const clickExpectingWhatsApp = async (label: string) => {
 		const [popup] = await Promise.all([
 			v.context.waitForEvent("page"),

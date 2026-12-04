@@ -101,7 +101,7 @@ try {
 
 	{
 		const { pod } = await openPod("bremen", "JPA Bremen");
-		const days = (await pod.locator("ul > li").allInnerTexts()).map((d) => d.replace(/\s+/g, " "));
+		const days = ((await pod.locator("ul > li").allInnerTexts()) as string[]).map((d) => d.replace(/\s+/g, " "));
 		check(days.length === 6 && days.every((d) => /(ZR|ÖR|SR)$/.test(d)), `Bremen pod lists ${days.join(", ")}`);
 		check(
 			(await pod.innerText()).includes("Fächer laut Terminplan Nordrhein-Westfalen, verbindlich ist deine Ladung."),
@@ -129,7 +129,7 @@ try {
 	}
 	{
 		const { pod } = await openPod("berlin-brandenburg", "GJPA Berlin-Brandenburg");
-		const days = (await pod.locator("ul > li").allInnerTexts()).map((d) => d.replace(/\s+/g, " "));
+		const days = ((await pod.locator("ul > li").allInnerTexts()) as string[]).map((d) => d.replace(/\s+/g, " "));
 		check(days.length === 7 && days.filter((d) => d.endsWith("SR")).length === 2, `Berlin pod lists ${days.join(", ")}`);
 		others.berlin = days;
 	}
