@@ -1,5 +1,5 @@
 import { definePlugin } from "nitro";
-import { startScraper } from "../scraper";
+import { startScraper } from "@/server/scraper";
 
 export default definePlugin(() => {
 	startScraper();
