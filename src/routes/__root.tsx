@@ -1,11 +1,11 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { Footer } from "@/components/Footer";
+import Header from "@/components/Header";
 import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { TRPCProvider } from "@/lib/trpc-provider";
 import { getFooterOffices } from "@/server/public-data";
-import { Footer } from "../components/Footer";
-import Header from "../components/Header";
 
 import appCss from "../styles.css?url";
 

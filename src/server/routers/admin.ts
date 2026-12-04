@@ -7,8 +7,8 @@ import {
 	getAdminTokenFromRequest,
 	verifyAdminPassword,
 	verifyAdminToken,
-} from "../admin-auth";
-import { publicProcedure, router } from "../trpc";
+} from "@/server/admin-auth";
+import { publicProcedure, router } from "@/server/trpc";
 
 export const adminRouter = router({
 	session: publicProcedure.query(async ({ ctx }) => {

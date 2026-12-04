@@ -1,4 +1,4 @@
-import { router } from "../trpc";
+import { router } from "@/server/trpc";
 import { adminRouter } from "./admin";
 import { emailRouter } from "./email";
 import { jpaRouter } from "./jpa";

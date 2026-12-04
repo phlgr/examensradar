@@ -12,8 +12,8 @@ import {
 } from "@/db";
 import { LAENDER } from "@/lib/laender";
 import { SLUG_PATTERN } from "@/lib/seo";
-import { checkJpa } from "../scraper";
-import { adminProcedure, router } from "../trpc";
+import { checkJpa } from "@/server/scraper";
+import { adminProcedure, router } from "@/server/trpc";
 
 const slugInput = z
 	.string()
