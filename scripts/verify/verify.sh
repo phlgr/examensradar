@@ -8,10 +8,15 @@
 #   verify.sh sql <run-id> "<sql>"  read-only query against the run's DB
 #   verify.sh fixture <run-id> "<html>"  change the test JPA's watched page
 #   verify.sh stop <run-id>         kill what launch started, keep evidence
+#   verify.sh all [run-id]          launch, run every journey in order, stop
+# Safety: launch never uses data/, .env.local's SMTP or prod; doctor proves it.
+# Journeys: bun scripts/verify/journeys/<name>.ts <run-id>; evidence lands in
+# $ROOT/<run-id>/evidence. Prove changes through the real UI and captured mail,
+# not tRPC calls or DB writes standing in for a user step.
 set -euo pipefail
 
-SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPO="$(git -C "$SKILL_DIR" rev-parse --show-toplevel)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
 ROOT="${EXAMENSRADAR_VERIFY_ROOT:-/tmp/examensradar-verify}"
 TOOLS="$HOME/.cache/examensradar-verify/tools"
 
@@ -85,7 +90,7 @@ EOF
 	load_env "$dir"
 
 	# Sidecar first, so the app's very first mail has somewhere safe to go.
-	(exec "${NEW_PGRP[@]}" bun "$SKILL_DIR/scripts/sidecar.ts" "$dir/state" "$smtp" "$fix") >"$dir/state/sidecar.log" 2>&1 &
+	(exec "${NEW_PGRP[@]}" bun "$SCRIPT_DIR/sidecar.ts" "$dir/state" "$smtp" "$fix") >"$dir/state/sidecar.log" 2>&1 &
 	echo $! >"$dir/state/sidecar.pid"
 
 	# Fresh DB: migrations + seed, then disarm every seeded JPA's scraper (no
@@ -167,7 +172,21 @@ cmd_stop() {
 	echo "stopped $1; evidence kept at $dir/evidence"
 }
 
+# The order is load-bearing: manage, admin, tracked-link and unsubscribe reuse
+# subscribe-confirm's subscriber; missing-element still mails it and leaves the
+# test JPA on a selector that matches nothing; unsubscribe ends its mail.
+JOURNEYS="subscribe-confirm manage-subscriptions admin-scraper tracked-link exam-calendar missing-element unsubscribe"
+
+cmd_all() {
+	local id="${1:-all-$(date +%s)}" failed=0 j
+	cmd_launch "$id"
+	cmd_doctor "$id" || { cmd_stop "$id"; die "doctor failed"; }
+	for j in $JOURNEYS; do bun "$SCRIPT_DIR/journeys/$j.ts" "$id" || failed=1; done
+	cmd_stop "$id"
+	return $failed
+}
+
 case "${1:-}" in
-	setup | launch | doctor | mail | rybbit | sql | fixture | stop) c=$1; shift; "cmd_$c" "$@" ;;
-	*) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+	setup | launch | doctor | mail | rybbit | sql | fixture | stop | all) c=$1; shift; "cmd_$c" "$@" ;;
+	*) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

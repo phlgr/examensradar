@@ -104,6 +104,23 @@ test("the legacy ntfy `subscription` table is an archive: nothing outside the sc
 	expect(users).toEqual([]);
 });
 
+// A notification is only as exactly-once as this hash: a write that does not
+// compare-and-swap (an upsert, or an update not keyed on the old hash) lets a
+// concurrent scraper check claim or lose a change behind its back.
+test("scrape_state.content_hash is only ever set through a compare-and-swap", () => {
+	const db = sources.find((s) => s.file === "src/db/index.ts");
+	const unguarded = (db?.text.split(/^export /m) ?? [])
+		.filter((block) => block.includes("schema.scrapeState"))
+		.filter((block) => /contentHash:\s*(?!null\b)\w/.test(block))
+		.filter(
+			(block) =>
+				block.includes("onConflictDoUpdate") ||
+				!/\.where\([\s\S]*schema\.scrapeState\.contentHash/.test(block),
+		)
+		.map((block) => block.match(/const (\w+)/)?.[1] ?? block.slice(0, 40));
+	expect(unguarded).toEqual([]);
+});
+
 // src/db is exempt: drizzle-kit loads schema.ts without the tsconfig alias.
 test("app code imports across directories with the @/ alias, not ../", () => {
 	expect(
