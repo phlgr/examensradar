@@ -1,6 +1,6 @@
 // Journey: results mail → "Ergebnisse ansehen" → /r/<office> → office page,
 // with the click reported to (the sidecar's stand-in for) Rybbit.
-// See features/admin-scraper.md. Needs subscribe-confirm first.
+// Needs subscribe-confirm first.
 // Usage: bun tracked-link.ts <run-id>
 import { readFileSync } from "node:fs";
 import { check, confirmedSubscriber, open, waitForMail } from "../pw.ts";

@@ -13,14 +13,14 @@ import {
 	unsubscribeSubscriber,
 	upsertPendingSubscriber,
 } from "@/db";
-import { getClientIp } from "../client-ip";
-import { queueMail } from "../mail-outbox";
-import { allowMailTo } from "../mail-throttle";
+import { getClientIp } from "@/server/client-ip";
+import { queueMail } from "@/server/mail-outbox";
+import { allowMailTo } from "@/server/mail-throttle";
 import {
 	buildClearManageCookie,
 	buildManageSessionCookie,
-} from "../manage-auth";
-import { manageProcedure, publicProcedure, router } from "../trpc";
+} from "@/server/manage-auth";
+import { manageProcedure, publicProcedure, router } from "@/server/trpc";
 
 const emailInput = z.email().max(254);
 const tokenInput = z.string().min(16).max(64);

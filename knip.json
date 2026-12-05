@@ -5,7 +5,7 @@
     "src/server/plugins/*.ts",
     "src/**/*.test.{ts,tsx}",
     "src/test-setup.ts",
-    ".claude/skills/*/scripts/**/*.ts"
+    "scripts/verify/**/*.ts"
   ],
   "ignoreDependencies": [
     "@tanstack/router-plugin"
