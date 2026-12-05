@@ -22,7 +22,7 @@
         "clsx": "^2.1.1",
         "drizzle-orm": "^0.45.1",
         "lucide-react": "^1.0.0",
-        "nitro": "npm:nitro-nightly@3.0.1-20261125-025754-925c1355",
+        "nitro": "npm:nitro-nightly@3.0.1-20261201-202156-44c7c1e8",
         "nodemailer": "10.6.2",
         "react": "^19.2.3",
         "react-dom": "^19.2.3",
@@ -662,7 +662,7 @@
 
     "napi-windows-process-start-time": ["napi-windows-process-start-time@0.1.0", "", { "os": "win32", "cpu": [ "x64", "arm64", ] }, "sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw=="],
 
-    "nitro": ["nitro-nightly@3.0.1-20261125-025754-925c1355", "", { "dependencies": { "crossws": "^0.4.17", "env-runner": "^0.3.11", "h3": "^2.0.8", "ocache": "^0.3.2", "rou3": "^1.0.0", "srvx": "^1.0.8" }, "bin": { "nitro": "dist/cli/index.mjs" } }, "sha512-thxdXCPm02fWIu2bos5qAbZmYmSh9ZPynHs7eSQTMULRv/ef9uPSLt1hfR2XUn4oubPOTigEl+aUpdtZG7cbtA=="],
+    "nitro": ["nitro-nightly@3.0.1-20261201-202156-44c7c1e8", "", { "dependencies": { "crossws": "^0.4.17", "env-runner": "^0.3.11", "h3": "^2.0.8", "ocache": "^0.3.2", "rou3": "^1.0.0", "srvx": "^1.0.8" }, "bin": { "nitro": "dist/cli/index.mjs" } }, "sha512-9lsA9UjlfS+srAeyZauIyvVJ01ASmzVvYbKQEMYXWxj4qK82JU577AkmKki1dAzfwn4nh8YOD9ltZuQEOpTziQ=="],
 
     "node-releases": ["node-releases@2.0.66", "", {}, "sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg=="],
 
