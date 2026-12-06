@@ -46,7 +46,7 @@
 		"zod": "^4.3.6"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
+		"@biomejs/biome": "2.6.10",
 		"@tanstack/devtools-vite": "0.8.7",
 		"@tanstack/react-devtools": "0.10.15",
 		"@tanstack/react-router-devtools": "1.167.4",
