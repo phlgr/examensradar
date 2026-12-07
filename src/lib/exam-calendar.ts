@@ -105,16 +105,6 @@ export function formatSittingMonth(
 	return year === currentYear ? MONTHS[month] : `${MONTHS[month]} ${year}`;
 }
 
-/** "20.–28.08." or, spilling over a month end, "22.02.–02.03.". */
-export function formatSittingRangeShort(sitting: ExamSitting): string {
-	const [, m1, d1] = parts(sitting.start);
-	const [, m2, d2] = parts(sitting.end);
-	const pad = (n: number) => String(n).padStart(2, "0");
-	return m1 === m2
-		? `${pad(d1)}.–${pad(d2)}.${pad(m2 + 1)}.`
-		: `${pad(d1)}.${pad(m1 + 1)}.–${pad(d2)}.${pad(m2 + 1)}.`;
-}
-
 export function monthsBetween(a: ExamSitting, b: ExamSitting): string[] {
 	const [y1, m1] = parts(a.start);
 	const [y2, m2] = parts(b.start);

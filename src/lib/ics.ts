@@ -1,6 +1,7 @@
 import {
 	type ExamSitting,
 	type ExamSubject,
+	localIsoDate,
 	MONTHS,
 } from "@/lib/exam-calendar";
 
@@ -59,11 +60,6 @@ const compactDate = (date: string) => date.replaceAll("-", "");
 function nextDay(date: string): string {
 	const [y, m, d] = date.split("-").map(Number);
 	return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
-}
-
-function localDate(date: Date): string {
-	const pad = (n: number) => String(n).padStart(2, "0");
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 const utcStamp = (date: Date) =>
@@ -130,7 +126,7 @@ export function sittingCalendar({
 
 	const results = allDay(
 		`results-${compactDate(start)}-${uidPart(jpaName)}@examensradar.de`,
-		localDate(expectedResults),
+		localIsoDate(expectedResults),
 		[
 			`SUMMARY:${escapeText(`Ergebnisse 1. Examen voraussichtlich (${jpaName})`)}`,
 			`DESCRIPTION:${escapeText(`Voraussichtlicher Termin, ohne Gewähr. Wir drücken dir die Daumen! Den genauen Zeitpunkt erfährst du per E-Mail von Examensradar: ${jpaUrl}`)}`,
