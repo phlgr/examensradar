@@ -45,7 +45,7 @@
         "@typescript/native-preview": "7.0.0-dev.20260707.2",
         "@vitejs/plugin-react": "6.3.1",
         "drizzle-kit": "0.31.11",
-        "knip": "6.51.0",
+        "knip": "6.51.1",
         "lefthook": "2.2.4",
         "typescript": "7.0.2",
         "unpdf": "2.2.3",
@@ -598,7 +598,7 @@
 
     "json5": ["json5@2.2.3", "", { "bin": { "json5": "lib/cli.js" } }, "sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg=="],
 
-    "knip": ["knip@6.51.0", "", { "dependencies": { "formatly": "^0.12.3", "get-tsconfig": "4.14.3", "globster": "^1.0.0", "jiti": "^2.7.0", "oxc-parser": "^0.161.0", "oxc-resolver": "11.24.2", "picomatch": "^4.0.7", "smol-toml": "^1.9.1", "strip-json-comments": "5.0.3", "unbash": "^6.0.5", "yaml": "^2.9.1" }, "bin": { "knip": "bin/knip.js", "knip-bun": "bin/knip-bun.js" } }, "sha512-+19Qmu6w5V2WuTWONNQQ3viybzAQf1Tq/GwvQMCPDGfytNrd8UfNms8P1YpeynticVRp308dCyT3dQ+DpJTX3A=="],
+    "knip": ["knip@6.51.1", "", { "dependencies": { "formatly": "^0.12.3", "get-tsconfig": "4.14.3", "globster": "^1.0.1", "jiti": "^2.7.0", "oxc-parser": "^0.161.0", "oxc-resolver": "11.24.2", "picomatch": "^4.0.7", "smol-toml": "^1.9.1", "strip-json-comments": "5.0.3", "unbash": "^6.0.5", "yaml": "^2.9.1" }, "bin": { "knip": "bin/knip.js", "knip-bun": "bin/knip-bun.js" } }, "sha512-708u8ARC50tYA/dwMrLFWwD7LeD/FQOX7uO8p2Ms9pY0xHSUtpinClv5laFTPj9dig1uHOrHKNAexOA6bADl0w=="],
 
     "launch-editor": ["launch-editor@2.14.2", "", { "dependencies": { "picocolors": "^1.1.1", "shell-quote": "^1.10.0" } }, "sha512-NHJEb30MGBCkmZXLZwz25t37QR4aY03ZzPYUJXOJaOa92uWwExI9SBQUuIznBYc1xkD7cJNGX7oc3Nl3sq2kQQ=="],
 
