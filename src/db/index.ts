@@ -524,37 +524,6 @@ export const getSubscriberJpas = async (subscriberId: string) => {
 		.all();
 };
 
-export const getMailableSubscribersByJpa = async (
-	jpaId: string,
-): Promise<
-	{ email: string; manageToken: string; unsubscribeToken: string }[]
-> => {
-	return db
-		.select({
-			email: schema.subscriber.email,
-			manageToken: schema.subscriber.manageToken,
-			unsubscribeToken: schema.subscriber.unsubscribeToken,
-		})
-		.from(schema.emailSubscription)
-		.innerJoin(
-			schema.subscriber,
-			eq(schema.emailSubscription.subscriberId, schema.subscriber.id),
-		)
-		.where(and(eq(schema.emailSubscription.jpaId, jpaId), activeSubscriber))
-		.all();
-};
-
-export const countEmailSubscriptionsByJpa = async (
-	jpaId: string,
-): Promise<number> => {
-	const row = await db
-		.select({ count: sql<number>`count(*)` })
-		.from(schema.emailSubscription)
-		.where(eq(schema.emailSubscription.jpaId, jpaId))
-		.get();
-	return row?.count ?? 0;
-};
-
 export const getNotificationHistory = async () => {
 	return db
 		.select({

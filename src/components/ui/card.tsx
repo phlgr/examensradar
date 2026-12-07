@@ -7,7 +7,6 @@ const cardVariants = cva("rounded-lg ring-1", {
 		variant: {
 			default: "bg-sheet ring-ink/10",
 			muted: "bg-ink/[0.03] ring-ink/10",
-			success: "bg-ok-soft ring-ok/20",
 			destructive: "bg-seal-soft ring-seal/20",
 		},
 	},

@@ -1,14 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
-    "src/client.tsx",
     "src/server/plugins/*.ts",
     "src/**/*.test.{ts,tsx}",
-    "src/test-setup.ts",
     ".claude/skills/*/scripts/**/*.ts"
-  ],
-  "ignoreDependencies": [
-    "@tanstack/router-plugin"
   ],
   "tags": [
     "-lintignore"

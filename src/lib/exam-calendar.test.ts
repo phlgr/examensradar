@@ -3,7 +3,6 @@ import {
 	examCalendarFor,
 	formatSittingMonth,
 	formatSittingRange,
-	formatSittingRangeShort,
 	monthsBetween,
 	resultMonthIndex,
 	sittingStatus,
@@ -18,15 +17,6 @@ const sittingStarting = (date: string) => {
 };
 
 describe("exam calendar", () => {
-	test("short range is numeric, with both months when it spills over", () => {
-		expect(formatSittingRangeShort(sittingStarting("2026-08-20"))).toBe(
-			"20.–28.08.",
-		);
-		expect(formatSittingRangeShort(sittingStarting("2026-02-23"))).toBe(
-			"23.02.–03.03.",
-		);
-	});
-
 	test("month label names the year only outside the current one", () => {
 		const august = sittingStarting("2026-08-20");
 		expect(formatSittingMonth(august, 2026)).toBe("August");

@@ -5,9 +5,7 @@ import {
 	addEmailSubscription,
 	classifyConfirmToken,
 	confirmSubscriber,
-	countEmailSubscriptionsByJpa,
 	createJpa,
-	getMailableSubscribersByJpa,
 	getSubscriberByEmail,
 	getSubscriberByManageToken,
 	getSubscriberJpas,
@@ -26,6 +24,17 @@ afterAll(() => {
 
 const jpa = async (slug: string) =>
 	createJpa({ name: `Justizprüfungsamt ${slug}`, slug });
+
+/** Active subscribers of an office: the ones a release would mail. */
+const mailableCount = async (jpaId: string) =>
+	(await getSubscriptionCountsByJpa()).get(jpaId) ?? 0;
+
+const subscriptionRows = (jpaId: string) =>
+	setup
+		.query<{ count: number }, [string]>(
+			"SELECT count(*) AS count FROM email_subscription WHERE jpa_id = ?",
+		)
+		.get(jpaId)?.count;
 
 const expireConfirmToken = (email: string) =>
 	setup.run("UPDATE subscriber SET confirm_expires_at = ? WHERE email = ?", [
@@ -105,14 +114,8 @@ test("only active subscribers are mailed and counted", async () => {
 		reoptIn: "pending",
 	});
 
-	const mailable = await getMailableSubscribersByJpa(office.id);
-	expect(mailable.map((subscriber) => subscriber.email)).toEqual([
-		"status-active@example.com",
-	]);
-	expect((await getSubscriptionCountsByJpa()).get(office.id)).toBe(
-		mailable.length,
-	);
-	expect(await countEmailSubscriptionsByJpa(office.id)).toBe(4);
+	expect(await mailableCount(office.id)).toBe(1);
+	expect(subscriptionRows(office.id)).toBe(4);
 });
 
 test("a pending subscriber is never mailable", async () => {
@@ -122,8 +125,8 @@ test("a pending subscriber is never mailable", async () => {
 
 	expect(subscriber.confirmedAt).toBeNull();
 	expect(subscriber.confirmToken).toBeTruthy();
-	expect(await countEmailSubscriptionsByJpa(office.id)).toBe(1);
-	expect(await getMailableSubscribersByJpa(office.id)).toEqual([]);
+	expect(subscriptionRows(office.id)).toBe(1);
+	expect(await mailableCount(office.id)).toBe(0);
 });
 
 test("admin counts only mailable subscribers, not pending ones", async () => {
@@ -157,10 +160,9 @@ test("confirming makes the address mailable and consumes the link", async () => 
 	expect(confirmed.confirmToken).toBe(token);
 	expect(confirmed.consentIp).toBe("1.2.3.4");
 
-	const mailable = await getMailableSubscribersByJpa(office.id);
-	expect(mailable).toHaveLength(1);
-	expect(mailable[0]?.email).toBe("confirm@example.com");
-	expect(mailable[0]?.manageToken).toBe(confirmed.manageToken);
+	expect(await mailableCount(office.id)).toBe(1);
+	expect(subscriberStatus(confirmed)).toBe("active");
+	expect(confirmed.manageToken).toBe(pending.manageToken);
 
 	expect(await classifyConfirmToken(token)).toMatchObject({
 		state: "confirmed",
@@ -192,7 +194,7 @@ test("a used confirm link cannot undo a later unsubscribe", async () => {
 		state: "invalid",
 	});
 	expect(await confirmSubscriber(token)).toBeNull();
-	expect(await getMailableSubscribersByJpa(office.id)).toEqual([]);
+	expect(await mailableCount(office.id)).toBe(0);
 });
 
 test("an expired confirmation link is refused", async () => {
@@ -205,7 +207,7 @@ test("an expired confirmation link is refused", async () => {
 		state: "invalid",
 	});
 	expect(await confirmSubscriber(pending.confirmToken)).toBeNull();
-	expect(await getMailableSubscribersByJpa(office.id)).toEqual([]);
+	expect(await mailableCount(office.id)).toBe(0);
 });
 
 test("a used confirm link still reads confirmed after the TTL", async () => {
@@ -232,12 +234,12 @@ test("one address may subscribe to several JPAs", async () => {
 	await confirmSubscriber(pending.confirmToken);
 
 	expect(await getSubscriberJpas(pending.id)).toHaveLength(2);
-	expect(await getMailableSubscribersByJpa(first.id)).toHaveLength(1);
-	expect(await getMailableSubscribersByJpa(second.id)).toHaveLength(1);
+	expect(await mailableCount(first.id)).toBe(1);
+	expect(await mailableCount(second.id)).toBe(1);
 
 	await removeEmailSubscription(pending.id, first.id);
-	expect(await getMailableSubscribersByJpa(first.id)).toEqual([]);
-	expect(await getMailableSubscribersByJpa(second.id)).toHaveLength(1);
+	expect(await mailableCount(first.id)).toBe(0);
+	expect(await mailableCount(second.id)).toBe(1);
 });
 
 test("unsubscribing keeps the row as a suppression record", async () => {
@@ -252,7 +254,7 @@ test("unsubscribing keeps the row as a suppression record", async () => {
 	expect(suppressed).not.toBeNull();
 	expect(suppressed?.unsubscribedAt).toBeInstanceOf(Date);
 	expect(await getSubscriberJpas(pending.id)).toEqual([]);
-	expect(await getMailableSubscribersByJpa(office.id)).toEqual([]);
+	expect(await mailableCount(office.id)).toBe(0);
 
 	expect(await getSubscriberByManageToken(pending.manageToken)).not.toBeNull();
 });
@@ -274,10 +276,10 @@ test("a fresh confirmed opt-in supersedes an earlier unsubscribe", async () => {
 	expect(await classifyConfirmToken(first.confirmToken)).toMatchObject({
 		state: "invalid",
 	});
-	expect(await getMailableSubscribersByJpa(office.id)).toEqual([]);
+	expect(await mailableCount(office.id)).toBe(0);
 
 	const confirmed = await confirmSubscriber(again.confirmToken);
 	expect(confirmed?.unsubscribedAt).toBeNull();
-	expect(await getMailableSubscribersByJpa(office.id)).toHaveLength(1);
+	expect(await mailableCount(office.id)).toBe(1);
 	expect(confirmed?.manageToken).toBe(first.manageToken);
 });
