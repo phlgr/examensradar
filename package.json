@@ -59,7 +59,7 @@
 		"@vitejs/plugin-react": "6.3.1",
 		"drizzle-kit": "0.31.11",
 		"knip": "6.53.0",
-		"lefthook": "2.3.1",
+		"lefthook": "2.3.2",
 		"typescript": "7.0.2",
 		"unpdf": "2.2.3",
 		"vite": "8.4.1"
