@@ -12,6 +12,7 @@ import {
 	parseSittings,
 	parseStand,
 } from "./exam-calendar/parse";
+import { ACCEPT_LANGUAGE } from "@/server/scrape-page";
 
 const OUTPUT = "./src/lib/exam-calendar.data.ts";
 const USER_AGENT = "Mozilla/5.0";
@@ -102,7 +103,9 @@ const SOURCES: Source[] = [
 ];
 
 async function fetchBytes(url: string): Promise<Uint8Array> {
-	const response = await fetch(url, { headers: { "user-agent": USER_AGENT } });
+	const response = await fetch(url, {
+		headers: { "user-agent": USER_AGENT, "accept-language": ACCEPT_LANGUAGE },
+	});
 	if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
 	return new Uint8Array(await response.arrayBuffer());
 }

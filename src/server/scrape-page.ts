@@ -9,6 +9,12 @@ const MAX_RETRY_DELAY_MS = 10_000;
 const LEGACY_CHANGEBOT_USER_AGENT =
 	"Mozilla/5.0 (compatible; WebsiteChangeDetection/1.0)";
 
+/**
+ * berlin.de's CDN (Bunny Shield) answers requests without Accept-Language
+ * with a 403 JavaScript challenge; with it, the page is served normally.
+ */
+export const ACCEPT_LANGUAGE = "de-DE,de";
+
 export async function fetchPage(url: string): Promise<string> {
 	let lastError: unknown;
 
@@ -16,7 +22,10 @@ export async function fetchPage(url: string): Promise<string> {
 		try {
 			const response = await fetch(url, {
 				signal: AbortSignal.timeout(TIMEOUT_MS),
-				headers: { "User-Agent": LEGACY_CHANGEBOT_USER_AGENT },
+				headers: {
+					"User-Agent": LEGACY_CHANGEBOT_USER_AGENT,
+					"Accept-Language": ACCEPT_LANGUAGE,
+				},
 			});
 
 			if (!response.ok) {
