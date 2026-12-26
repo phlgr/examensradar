@@ -3,7 +3,9 @@
   "entry": [
     "src/server/plugins/*.ts",
     "src/**/*.test.{ts,tsx}",
-    "scripts/verify/**/*.ts"
+    "scripts/verify/**/*.ts",
+    "evals/run.ts",
+    "evals/cases/*.ts"
   ],
   "tags": [
     "-lintignore"
