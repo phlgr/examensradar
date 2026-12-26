@@ -3,7 +3,7 @@
 // Needs subscribe-confirm first.
 // Usage: bun tracked-link.ts <run-id>
 import { readFileSync } from "node:fs";
-import { check, confirmedSubscriber, open, waitForMail } from "../pw.ts";
+import { check, confirmedSubscriber, failure, open, waitForMail } from "../pw.ts";
 
 const v = await open("tracked-link");
 const { page } = v;
@@ -116,7 +116,7 @@ try {
 	console.log("PASS tracked-link");
 } catch (error) {
 	await v.proof("failure").catch(() => {});
-	console.error("FAIL tracked-link:", error);
+	console.error(failure("tracked-link", error));
 	process.exitCode = 1;
 } finally {
 	await v.close();

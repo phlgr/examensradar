@@ -1,7 +1,7 @@
 // Journey: landing-page signup → confirm mail → /confirm → welcome mail.
 // Usage: bun subscribe-confirm.ts <run-id>
 import { Database } from "bun:sqlite";
-import { check, open, waitForMail } from "../pw.ts";
+import { check, failure, open, waitForMail } from "../pw.ts";
 
 const SHARE_URL = "https://examensradar.de/?utm_source=share&utm_medium=invite";
 
@@ -138,7 +138,7 @@ try {
 	console.log("PASS subscribe-confirm");
 } catch (error) {
 	await v.proof("failure").catch(() => {});
-	console.error("FAIL subscribe-confirm:", error);
+	console.error(failure("subscribe-confirm", error));
 	process.exitCode = 1;
 } finally {
 	db.close();
