@@ -100,6 +100,63 @@ test("a change mails each active subscriber exactly once and skips pending ones"
 	expect(await releasesOf(jpa.slug)).toHaveLength(1);
 });
 
+test("a release reaches exactly the active subscribers of that office, in every subscriber state", async () => {
+	const jpa = await newOffice();
+	const other = await newOffice();
+	const db = new Database(TEST_DB_PATH);
+	const states = [null, 1];
+	const expected: string[] = [];
+	for (const confirmed of states)
+		for (const unsubscribed of states)
+			for (const bounced of states)
+				for (const offices of [[jpa.id], [other.id], [jpa.id, other.id], []]) {
+					const id = crypto.randomUUID();
+					db.run(
+						`INSERT INTO subscriber (id, email, manage_token, unsubscribe_token, confirmed_at, unsubscribed_at, bounced_at, created_at)
+						VALUES (?1, ?1 || '@example.org', 'm' || ?1, 'u' || ?1, ?2, ?3, ?4, 1)`,
+						[id, confirmed, unsubscribed, bounced],
+					);
+					for (const office of offices) await addEmailSubscription(id, office);
+					const active = confirmed && !unsubscribed && !bounced;
+					if (active && offices.includes(jpa.id)) expected.push(id);
+				}
+
+	const before = Date.now();
+	expect(await publishChange(jpa, noKick)).toEqual({
+		result: "notified",
+		mail: expected.length,
+	});
+	const rows = db
+		.query(
+			`SELECT mail_outbox.*, jpa_id, notification_log.sent_at AS released_at, subscriber_count
+			FROM mail_outbox JOIN notification_log ON notification_log.id = release_id
+			WHERE jpa_id IN (?, ?)`,
+		)
+		.all(jpa.id, other.id) as Record<string, string | number | null>[];
+	db.run(
+		"DELETE FROM mail_outbox WHERE release_id IN (SELECT id FROM notification_log WHERE jpa_id = ?)",
+		[jpa.id],
+	);
+	db.close();
+
+	expect(expected).toHaveLength(2);
+	expect(rows.map((row) => row.subscriber_id).sort()).toEqual(expected.sort());
+	expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
+	for (const row of rows) {
+		expect(row).toMatchObject({
+			kind: "results",
+			status: "pending",
+			attempts: 0,
+			last_error: null,
+			jpa_id: jpa.id,
+			subscriber_count: expected.length,
+			next_attempt_at: row.released_at,
+			created_at: row.released_at,
+		});
+		expect(row.created_at).toBeGreaterThanOrEqual(before);
+	}
+});
+
 // 31,250 mails is where one VALUES list reached Bun's bound-variable limit on
 // Linux; past it the release rolled back and nobody was mailed.
 test("a release queues one mail each for more subscribers than SQLite binds variables", async () => {
