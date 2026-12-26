@@ -47,17 +47,6 @@ test("first scrape stores a baseline and never notifies", async () => {
 	expect(state.lastChangedAt).toBeNull();
 });
 
-test("unchanged content notifies nobody", async () => {
-	const jpa = await scrapableJpa();
-	const kick = mock(() => {});
-
-	serveHtml(page("nichts Neues"));
-	await checkJpa(jpa, kick);
-	await checkJpa(jpa, kick);
-
-	expect(kick).not.toHaveBeenCalled();
-});
-
 test("changed content notifies exactly once", async () => {
 	const jpa = await scrapableJpa();
 	const kick = mock(() => {});

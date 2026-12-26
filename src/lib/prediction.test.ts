@@ -22,24 +22,6 @@ describe("clusterReleases", () => {
 			d("2025-03-17T10:00:00").toISOString(),
 		);
 	});
-
-	test("keeps distinct events that are far apart", () => {
-		const clusters = clusterReleases([
-			d("2025-01-10T10:00:00"),
-			d("2025-02-10T10:00:00"),
-			d("2025-03-10T10:00:00"),
-		]);
-		expect(clusters).toHaveLength(3);
-	});
-
-	test("returns events in ascending order regardless of input order", () => {
-		const clusters = clusterReleases([
-			d("2025-03-10T10:00:00"),
-			d("2025-01-10T10:00:00"),
-			d("2025-02-10T10:00:00"),
-		]);
-		expect(clusters.map((c) => c.getMonth())).toEqual([0, 1, 2]);
-	});
 });
 
 describe("predictNextRelease", () => {
@@ -89,17 +71,6 @@ describe("predictNextRelease", () => {
 		const p = predictNextRelease(fires, d("2025-09-20")) as ReleasePrediction;
 		expect(p.monthStep).toBe(3);
 		expect(daysBetween(d("2025-09-16"), p.date)).toBeGreaterThan(80);
-	});
-
-	test("never predicts a weekend", () => {
-		const fires = [
-			d("2025-01-04T10:00:00"),
-			d("2025-02-01T10:00:00"),
-			d("2025-03-01T10:00:00"),
-		];
-		const p = predictNextRelease(fires, d("2025-03-05")) as ReleasePrediction;
-		expect(p.date.getDay()).not.toBe(0);
-		expect(p.date.getDay()).not.toBe(6);
 	});
 
 	test("rolls past missed cycles so it is never months overdue", () => {

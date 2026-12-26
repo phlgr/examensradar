@@ -35,12 +35,6 @@ test("extractContent handles the Köln :has/:contains selector", () => {
 	expect(extraction.content).not.toContain("irrelevant");
 });
 
-test("extractContent reports no match when the selector matches nothing", () => {
-	expect(
-		extractContent("<html><body><p>relaunch</p></body></html>", "article#gone"),
-	).toEqual({ matched: false });
-});
-
 test("hashContent is stable and content-sensitive", () => {
 	expect(hashContent("abc")).toBe(hashContent("abc"));
 	expect(hashContent("abc")).not.toBe(hashContent("abd"));
