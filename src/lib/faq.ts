@@ -11,6 +11,7 @@ import {
 	type TimelineEntry,
 } from "@/lib/release-summary";
 import { type Faq, formatLongDate, officeLongName } from "@/lib/seo";
+import { formatDateTime } from "@/lib/time";
 
 function listNames(names: string[]): string {
 	if (names.length <= 1) return names.join("");
@@ -142,7 +143,7 @@ export function jpaFaqs(
 		});
 		faqs.push({
 			question: `Wann hat das ${name} zuletzt Ergebnisse veröffentlicht?`,
-			answer: `Am ${summary.lastRelease.toLocaleString("de-DE", { dateStyle: "long", timeStyle: "short" })} Uhr. Insgesamt haben wir ${summary.releaseCount} ${summary.releaseCount === 1 ? "Veröffentlichung" : "Veröffentlichungen"} erfasst.`,
+			answer: `Am ${formatDateTime(summary.lastRelease)} Uhr. Insgesamt haben wir ${summary.releaseCount} ${summary.releaseCount === 1 ? "Veröffentlichung" : "Veröffentlichungen"} erfasst.`,
 		});
 	} else {
 		faqs.push({

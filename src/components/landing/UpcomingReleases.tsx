@@ -8,7 +8,10 @@ import {
 	type PublicReleaseSummary,
 	relativeLabel,
 } from "@/lib/release-summary";
+import { formatMonthName, germanFormat } from "@/lib/time";
 import { cn } from "@/lib/utils";
+
+const formatWeekdayLong = germanFormat({ weekday: "long" });
 
 const MAX_ROWS = 3;
 
@@ -26,7 +29,7 @@ function CalendarLeaf({ summary }: { summary: PublicReleaseSummary }) {
 		<div className="rounded-lg bg-sheet ring-1 ring-ink/10 overflow-hidden">
 			<div className="bg-seal text-sheet px-5 sm:px-6 py-2.5 flex items-center justify-between">
 				<span className="text-sm font-semibold tracking-wide uppercase">
-					{prediction.date.toLocaleDateString("de-DE", { month: "long" })}
+					{formatMonthName(prediction.date)}
 				</span>
 				<span className="figures text-xs opacity-80">
 					{prediction.date.getFullYear()}
@@ -38,9 +41,7 @@ function CalendarLeaf({ summary }: { summary: PublicReleaseSummary }) {
 				</p>
 				<div className="min-w-0">
 					<p className="text-sm text-ink/50">
-						{prediction.date.toLocaleDateString("de-DE", {
-							weekday: "long",
-						})}
+						{formatWeekdayLong(prediction.date)}
 					</p>
 					<p className="text-xl font-semibold leading-tight mt-0.5">
 						{summary.name}

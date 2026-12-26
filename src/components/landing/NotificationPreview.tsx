@@ -8,6 +8,7 @@ import {
 	formatDayMonth,
 	relativeLabel,
 } from "@/lib/release-summary";
+import { formatDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 interface NotificationPreviewProps {
@@ -153,14 +154,7 @@ export function NotificationPreview({
 
 					<div className="figures px-5 sm:px-6 py-3 bg-paper/60 border-t border-ink/10 text-[11px] text-ink/50">
 						{lastRelease ? (
-							<>
-								Zuletzt verschickt am{" "}
-								{lastRelease.toLocaleString("de-DE", {
-									dateStyle: "long",
-									timeStyle: "short",
-								})}{" "}
-								Uhr
-							</>
+							<>Zuletzt verschickt am {formatDateTime(lastRelease)} Uhr</>
 						) : (
 							"So sieht die E-Mail aus, die du bekommst."
 						)}
