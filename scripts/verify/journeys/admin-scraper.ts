@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import { check, confirmedSubscriber, mails, open, waitForMail } from "../pw.ts";
+import { check, confirmedSubscriber, failure, mails, open, waitForMail } from "../pw.ts";
 
 const v = await open("admin-scraper");
 const { page } = v;
@@ -79,7 +79,7 @@ try {
 	console.log("PASS admin-scraper");
 } catch (error) {
 	await v.proof("failure").catch(() => {});
-	console.error("FAIL admin-scraper:", error);
+	console.error(failure("admin-scraper", error));
 	process.exitCode = 1;
 } finally {
 	db.close();

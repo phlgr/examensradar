@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { dirname } from "node:path";
-import { check, confirmedSubscriber, open } from "../pw.ts";
+import { check, confirmedSubscriber, failure, open } from "../pw.ts";
 
 const v = await open("unsubscribe");
 const { page } = v;
@@ -33,7 +33,7 @@ try {
 	console.log("PASS unsubscribe");
 } catch (error) {
 	await v.proof("failure").catch(() => {});
-	console.error("FAIL unsubscribe:", error);
+	console.error(failure("unsubscribe", error));
 	process.exitCode = 1;
 } finally {
 	db.close();
