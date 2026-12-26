@@ -27,6 +27,11 @@ let connection: BunSQLiteDatabase<typeof schema> | undefined;
 export const openDatabase = (path: string) => {
 	const sqlite = new Database(path);
 	sqlite.run("PRAGMA journal_mode = WAL");
+	// Bun's Linux build defaults to FULL, which waits for the disk on every
+	// commit and blocks the whole server meanwhile. In WAL mode NORMAL cannot
+	// corrupt the database and loses nothing when the process dies; a power cut
+	// or kernel crash can undo the last commits before a checkpoint.
+	sqlite.run("PRAGMA synchronous = NORMAL");
 	connection = drizzle(sqlite, { schema });
 };
 
@@ -306,10 +311,7 @@ export const getSubscriptionCountsByJpa = async (): Promise<
 const newToken = () => crypto.randomUUID();
 
 export type SubscriberStatus =
-	| "pending"
-	| "active"
-	| "unsubscribed"
-	| "bounced";
+	"pending" | "active" | "unsubscribed" | "bounced";
 
 /** A re-opt-in after unsubscribing is pending again until confirmed. */
 export const subscriberStatus = (
