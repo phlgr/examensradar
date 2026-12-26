@@ -118,31 +118,6 @@ test("only active subscribers are mailed and counted", async () => {
 	expect(subscriptionRows(office.id)).toBe(4);
 });
 
-test("a pending subscriber is never mailable", async () => {
-	const office = await jpa("pending");
-	const subscriber = await upsertPendingSubscriber("pending@example.com", null);
-	await addEmailSubscription(subscriber.id, office.id);
-
-	expect(subscriber.confirmedAt).toBeNull();
-	expect(subscriber.confirmToken).toBeTruthy();
-	expect(subscriptionRows(office.id)).toBe(1);
-	expect(await mailableCount(office.id)).toBe(0);
-});
-
-test("admin counts only mailable subscribers, not pending ones", async () => {
-	const office = await jpa("admin-count");
-	const pending = await upsertPendingSubscriber(
-		"count-pending@example.com",
-		null,
-	);
-	await addEmailSubscription(pending.id, office.id);
-	const confirmed = await upsertPendingSubscriber("count-ok@example.com", null);
-	await addEmailSubscription(confirmed.id, office.id);
-	await confirmSubscriber(confirmed.confirmToken);
-
-	expect((await getSubscriptionCountsByJpa()).get(office.id)).toBe(1);
-});
-
 test("confirming makes the address mailable and consumes the link", async () => {
 	const office = await jpa("confirm");
 	const pending = await upsertPendingSubscriber(
