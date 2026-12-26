@@ -4,10 +4,12 @@ import { localIsoDate } from "@/lib/exam-calendar";
 const TTL_MS = 60_000;
 
 /**
- * Pages whose HTML is the same for every visitor: nothing in their loaders or
- * render reads cookies or headers (sign-in state is fetched in the browser).
+ * The landing page, the office index and the office pages: the same HTML for
+ * every visitor. `/subscriptions` is left out on purpose. Its HTML is the same
+ * for everyone too, but it is the page that shows a subscriber's own data, so
+ * it must stay safe to render that on the server one day.
  */
-const SHARED_PAGE = /^\/(?:ergebnisse(?:\/[a-z0-9-]+)?|subscriptions)?$/;
+const SHARED_PAGE = /^\/(?:ergebnisse(?:\/[a-z0-9-]+)?)?$/;
 
 interface Page {
 	key: string;
@@ -49,7 +51,11 @@ export const createPageCache = (
 					body: await response.bytes(),
 					init: { status: response.status, headers: response.headers },
 					shared:
-						response.status === 200 && !response.headers.has("set-cookie"),
+						response.status === 200 &&
+						!response.headers.has("set-cookie") &&
+						!/\b(private|no-store)\b/i.test(
+							response.headers.get("cache-control") ?? "",
+						),
 				})),
 			};
 			page = fresh;

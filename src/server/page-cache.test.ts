@@ -8,7 +8,7 @@ const setup = () => {
 		renders: 0,
 		seen: [] as Request[],
 		status: 200,
-		cookie: false,
+		headers: {} as Record<string, string>,
 		gate: Promise.resolve(),
 	};
 	const get = createPageCache(
@@ -18,7 +18,7 @@ const setup = () => {
 			await state.gate;
 			return new Response(`render ${n}`, {
 				status: state.status,
-				headers: state.cookie ? { "set-cookie": "a=b" } : {},
+				headers: state.headers,
 			});
 		},
 		{ clock: () => state.now, version: () => state.version },
@@ -68,7 +68,9 @@ test("a write during a render is not hidden by that render", async () => {
 test("credentials, queries, other paths and methods never share", async () => {
 	const { state, text } = setup();
 	for (const p of [
+		"/subscriptions",
 		"/subscriptions?manage=t",
+		"/ergebnisse?x=1",
 		"/admin",
 		"/confirm/x",
 		"/unsubscribe/x",
@@ -79,20 +81,21 @@ test("credentials, queries, other paths and methods never share", async () => {
 	}
 	await text("/", { method: "HEAD" });
 	await text("/", { method: "HEAD" });
-	expect(state.renders).toBe(12);
-	await text("/subscriptions", {
-		headers: { cookie: "examensradar_manage=secret" },
-	});
+	expect(state.renders).toBe(16);
+	await text("/", { headers: { cookie: "examensradar_manage=secret" } });
 	expect(state.seen.at(-1)?.headers.get("cookie")).toBeNull();
 });
 
-test("errors, 404s and cookies are not kept", async () => {
+test("errors, 404s, cookies and private pages are not kept", async () => {
 	const { state, text } = setup();
 	state.status = 404;
 	await text("/ergebnisse/nope");
 	expect(await text("/ergebnisse/nope")).toBe("render 2");
 	state.status = 200;
-	state.cookie = true;
+	state.headers = { "set-cookie": "a=b" };
 	await text("/");
 	expect(await text("/")).toBe("render 4");
+	state.headers = { "cache-control": "private, no-store" };
+	await text("/");
+	expect(await text("/")).toBe("render 6");
 });
