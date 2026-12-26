@@ -1,3 +1,4 @@
+import { Database } from "bun:sqlite";
 import { afterAll, expect, test } from "bun:test";
 import {
 	addEmailSubscription,
@@ -9,7 +10,7 @@ import {
 	unsubscribeSubscriber,
 	upsertPendingSubscriber,
 } from "../db/index.ts";
-import { sendFailures, sentMails } from "../test-setup.ts";
+import { sendFailures, sentMails, TEST_DB_PATH } from "../test-setup.ts";
 import { drainMailOutbox } from "./mail-outbox.ts";
 import { checkJpa } from "./scraper.ts";
 
@@ -97,6 +98,43 @@ test("a change mails each active subscriber exactly once and skips pending ones"
 		"List-Unsubscribe=One-Click",
 	);
 	expect(await releasesOf(jpa.slug)).toHaveLength(1);
+});
+
+// 31,250 mails is where one VALUES list reached Bun's bound-variable limit on
+// Linux; past it the release rolled back and nobody was mailed.
+test("a release queues one mail each for more subscribers than SQLite binds variables", async () => {
+	const subscribers = 31_251;
+	const jpa = await newOffice();
+	const seed = new Database(TEST_DB_PATH);
+	const series =
+		"WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?2)";
+	seed.run(
+		`${series} INSERT INTO subscriber (id, email, manage_token, unsubscribe_token, confirmed_at, created_at)
+		SELECT ?1 || i, ?1 || i || '@example.org', 'm' || ?1 || i, 'u' || ?1 || i, 1, 1 FROM n`,
+		[jpa.id, subscribers],
+	);
+	seed.run(
+		`${series} INSERT INTO email_subscription (id, subscriber_id, jpa_id, created_at)
+		SELECT ?1 || i, ?1 || i, ?1, 1 FROM n`,
+		[jpa.id, subscribers],
+	);
+
+	const outcome = await publishChange(jpa, noKick);
+	const queued = seed
+		.query(
+			`SELECT count(*) AS mails, count(DISTINCT subscriber_id) AS recipients
+			FROM mail_outbox JOIN notification_log ON notification_log.id = release_id
+			WHERE jpa_id = ? AND status = 'pending' AND kind = 'results' AND subscriber_count = ?`,
+		)
+		.get(jpa.id, subscribers);
+	// Not left behind for the drains of the tests below.
+	seed.run("DELETE FROM mail_outbox WHERE subscriber_id LIKE ? || '%'", [
+		jpa.id,
+	]);
+	seed.close();
+
+	expect(outcome).toEqual({ result: "notified", mail: subscribers });
+	expect(queued).toEqual({ mails: subscribers, recipients: subscribers });
 });
 
 test("mails left pending by a restart go out on the next drain, once", async () => {

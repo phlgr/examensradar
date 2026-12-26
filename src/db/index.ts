@@ -2,6 +2,7 @@ import { Database } from "bun:sqlite";
 import {
 	and,
 	asc,
+	count,
 	desc,
 	eq,
 	inArray,
@@ -15,7 +16,7 @@ import { type BunSQLiteDatabase, drizzle } from "drizzle-orm/bun-sqlite";
 import { normalizeEmail } from "@/lib/email";
 import type { Land } from "@/lib/laender";
 import { CONFIRM_TTL_HOURS } from "@/server/mail-templates";
-import type { MailKind } from "./schema.ts";
+import type { MailKind, MailStatus } from "./schema.ts";
 import * as schema from "./schema.ts";
 
 type JPA = typeof schema.jpa.$inferSelect;
@@ -212,41 +213,56 @@ export const claimScrapeChange = async (
 		if (claimed.length === 0) return { kind: "lost" };
 		if (!notify) return { kind: "paused" };
 
-		const recipients = tx
-			.select({ id: schema.subscriber.id })
-			.from(schema.emailSubscription)
-			.innerJoin(
-				schema.subscriber,
-				eq(schema.emailSubscription.subscriberId, schema.subscriber.id),
-			)
-			.where(and(eq(schema.emailSubscription.jpaId, jpaId), activeSubscriber))
-			.all();
+		const recipients = and(
+			eq(schema.emailSubscription.jpaId, jpaId),
+			activeSubscriber,
+		);
+		const mail =
+			tx
+				.select({ count: count() })
+				.from(schema.emailSubscription)
+				.innerJoin(
+					schema.subscriber,
+					eq(schema.emailSubscription.subscriberId, schema.subscriber.id),
+				)
+				.where(recipients)
+				.get()?.count ?? 0;
 
 		const releaseId = crypto.randomUUID();
 		tx.insert(schema.notificationLog)
-			.values({
-				id: releaseId,
-				jpaId,
-				sentAt: now,
-				subscriberCount: recipients.length,
-			})
+			.values({ id: releaseId, jpaId, sentAt: now, subscriberCount: mail })
 			.run();
 
-		if (recipients.length > 0) {
-			tx.insert(schema.mailOutbox)
-				.values(
-					recipients.map(({ id }) => ({
-						id: crypto.randomUUID(),
-						releaseId,
-						subscriberId: id,
-						nextAttemptAt: now,
-						createdAt: now,
-					})),
-				)
-				.run();
-		}
+		// Copied inside SQLite: a VALUES list binds eight variables per mail and
+		// hits SQLite's limit (250,000 in Bun's Linux build) at 31,251 mails.
+		// The shared time prefix keeps the new ids next to each other in the
+		// primary key instead of spread over every page of a grown table.
+		const idPrefix = now.getTime().toString(16).padStart(12, "0");
+		tx.insert(schema.mailOutbox)
+			.select(
+				tx
+					.select({
+						id: sql<string>`${idPrefix} || lower(hex(randomblob(10)))`.as("id"),
+						kind: sql<MailKind>`'results'`.as("kind"),
+						releaseId: sql<string>`${releaseId}`.as("release_id"),
+						subscriberId: schema.subscriber.id,
+						status: sql<MailStatus>`'pending'`.as("status"),
+						attempts: sql<number>`0`.as("attempts"),
+						nextAttemptAt: sql<Date>`${now.getTime()}`.as("next_attempt_at"),
+						lastError: sql<null>`null`.as("last_error"),
+						sentAt: sql<null>`null`.as("sent_at"),
+						createdAt: sql<Date>`${now.getTime()}`.as("created_at"),
+					})
+					.from(schema.emailSubscription)
+					.innerJoin(
+						schema.subscriber,
+						eq(schema.emailSubscription.subscriberId, schema.subscriber.id),
+					)
+					.where(recipients),
+			)
+			.run();
 
-		return { kind: "queued", releaseId, mail: recipients.length };
+		return { kind: "queued", releaseId, mail };
 	});
 };
 
@@ -306,10 +322,7 @@ export const getSubscriptionCountsByJpa = async (): Promise<
 const newToken = () => crypto.randomUUID();
 
 export type SubscriberStatus =
-	| "pending"
-	| "active"
-	| "unsubscribed"
-	| "bounced";
+	"pending" | "active" | "unsubscribed" | "bounced";
 
 /** A re-opt-in after unsubscribing is pending again until confirmed. */
 export const subscriberStatus = (
