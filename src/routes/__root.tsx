@@ -7,7 +7,7 @@ import { jsonLd, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { TRPCProvider } from "@/lib/trpc-provider";
 import { getFooterOffices } from "@/server/public-data";
 
-import appCss from "../styles.css?url";
+import "../styles.css";
 
 export const Route = createRootRoute({
 	// The office list only changes with a migration; load it once per visit.
@@ -59,10 +59,6 @@ export const Route = createRootRoute({
 		links: [
 			{ rel: "manifest", href: "/manifest.json" },
 			{ rel: "apple-touch-icon", href: "/logo192.png" },
-			{
-				rel: "stylesheet",
-				href: appCss,
-			},
 			{
 				rel: "icon",
 				type: "image/svg+xml",

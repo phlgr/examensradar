@@ -46,11 +46,17 @@ test("a client without compression gets the plain page, marked as varying", asyn
 	}
 });
 
-test("API answers, encoded bodies, images, tiny bodies and HEAD pass through", async () => {
+test("API answers, personal pages, encoded bodies, images, tiny bodies and HEAD pass through", async () => {
 	const untouched = await Promise.all([
 		respond("br", { path: "/api/trpc/email.confirm" }),
 		respond("br", { headers: { "content-type": "image/png" } }),
 		respond("br", { headers: { "content-type": "text/event-stream" } }),
+		respond("br", {
+			headers: { "content-type": "text/html", "cache-control": "private" },
+		}),
+		respond("br", {
+			headers: { "content-type": "text/html", "set-cookie": "a=b" },
+		}),
 		respond("br", { body: "kurz" }),
 		respond("br", { method: "HEAD" }),
 	]);

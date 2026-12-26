@@ -32,7 +32,8 @@ function pickEncoding(accept: string | null): "br" | "gzip" | null {
  *
  * `/api/` stays uncompressed: `email.confirm` answers with the manage token,
  * and compressing a secret next to request-controlled text leaks it through
- * the response size (BREACH).
+ * the response size (BREACH). Pages marked private and responses that set a
+ * cookie are left alone for the same reason.
  */
 export async function compressResponse(
 	request: Request,
@@ -43,6 +44,10 @@ export async function compressResponse(
 		request.method === "HEAD" ||
 		new URL(request.url).pathname.startsWith("/api/") ||
 		response.headers.has("content-encoding") ||
+		response.headers.has("set-cookie") ||
+		/\b(private|no-transform)\b/i.test(
+			response.headers.get("cache-control") ?? "",
+		) ||
 		!COMPRESSIBLE.test(response.headers.get("content-type") ?? "")
 	) {
 		return response;
