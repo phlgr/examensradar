@@ -42,6 +42,13 @@ const db = new Proxy({} as BunSQLiteDatabase<typeof schema>, {
 	},
 });
 
+/**
+ * Counts the writes that change what public pages show (offices, releases).
+ * Other processes' writes are not seen; readers must also expire by time.
+ */
+let publicWrites = 0;
+export const publicDataVersion = () => publicWrites;
+
 export const getJpas = async (): Promise<JPA[]> => {
 	return db.select().from(schema.jpa).all();
 };
@@ -84,6 +91,7 @@ export const createJpa = async (data: {
 		createdAt: new Date(),
 	};
 	await db.insert(schema.jpa).values(jpa);
+	publicWrites++;
 	return jpa;
 };
 
@@ -105,11 +113,13 @@ export const updateJpa = async (
 		.where(eq(schema.jpa.id, id))
 		.returning()
 		.get();
+	publicWrites++;
 	return updated ?? null;
 };
 
 export const deleteJpa = async (id: string): Promise<void> => {
 	await db.delete(schema.jpa).where(eq(schema.jpa.id, id));
+	publicWrites++;
 };
 
 type ScrapeState = typeof schema.scrapeState.$inferSelect;
@@ -189,7 +199,7 @@ export const claimScrapeChange = async (
 	newHash: string,
 	{ notify }: { notify: boolean },
 ): Promise<ScrapeChangeClaim> => {
-	return db.transaction((tx) => {
+	const claim = db.transaction((tx): ScrapeChangeClaim => {
 		const now = new Date();
 		const claimed = tx
 			.update(schema.scrapeState)
@@ -248,6 +258,8 @@ export const claimScrapeChange = async (
 
 		return { kind: "queued", releaseId, mail: recipients.length };
 	});
+	if (claim.kind === "queued") publicWrites++;
+	return claim;
 };
 
 export const dropScrapeBaseline = async (jpaId: string): Promise<void> => {
@@ -306,10 +318,7 @@ export const getSubscriptionCountsByJpa = async (): Promise<
 const newToken = () => crypto.randomUUID();
 
 export type SubscriberStatus =
-	| "pending"
-	| "active"
-	| "unsubscribed"
-	| "bounced";
+	"pending" | "active" | "unsubscribed" | "bounced";
 
 /** A re-opt-in after unsubscribing is pending again until confirmed. */
 export const subscriberStatus = (
