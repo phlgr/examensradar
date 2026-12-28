@@ -126,5 +126,6 @@ export function startScraper(): void {
 	console.log(`[scraper] started, checking every ${intervalMs / 1000}s`);
 	kickMailOutbox();
 	void tick();
-	setInterval(tick, intervalMs);
+	// On SIGTERM Nitro only closes the HTTP server; a ref'd timer would keep the process alive.
+	setInterval(tick, intervalMs).unref?.();
 }
