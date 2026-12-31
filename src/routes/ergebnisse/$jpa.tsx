@@ -43,7 +43,7 @@ import {
 	SITE_URL,
 	seo,
 } from "@/lib/seo";
-import { daysUntil } from "@/lib/time";
+import { daysUntil, formatMonthName } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { getOfficeData } from "@/server/public-data";
 
@@ -237,7 +237,7 @@ function ResultsCell({
 }
 
 function monthYear(date: Date, currentYear: number) {
-	const month = date.toLocaleDateString("de-DE", { month: "long" });
+	const month = formatMonthName(date);
 	return date.getFullYear() === currentYear
 		? month
 		: `${month} ${date.getFullYear()}`;

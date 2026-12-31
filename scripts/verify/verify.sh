@@ -172,10 +172,11 @@ cmd_stop() {
 	echo "stopped $1; evidence kept at $dir/evidence"
 }
 
-# The order is load-bearing: manage, admin, tracked-link and unsubscribe reuse
-# subscribe-confirm's subscriber; missing-element still mails it and leaves the
-# test JPA on a selector that matches nothing; unsubscribe ends its mail.
-JOURNEYS="subscribe-confirm manage-subscriptions admin-scraper tracked-link exam-calendar missing-element unsubscribe"
+# The order is load-bearing: shared-pages, manage, admin, tracked-link and
+# unsubscribe reuse subscribe-confirm's subscriber; missing-element still mails
+# it and leaves the test JPA on a selector that matches nothing; unsubscribe
+# ends its mail.
+JOURNEYS="subscribe-confirm shared-pages manage-subscriptions admin-scraper tracked-link exam-calendar missing-element unsubscribe"
 
 cmd_all() {
 	local id="${1:-all-$(date +%s)}" failed=0 j

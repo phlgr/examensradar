@@ -1,5 +1,6 @@
 import { OFFICE_SOURCES, SITTINGS_BY_LAND } from "@/lib/exam-calendar.data";
 import type { Land } from "@/lib/laender";
+import { germanFormat } from "@/lib/time";
 
 export type ExamSubject = "ZR" | "ÖR" | "SR";
 
@@ -114,12 +115,12 @@ export function monthsBetween(a: ExamSitting, b: ExamSitting): string[] {
 	return gap;
 }
 
+const formatWeekday = germanFormat({ weekday: "short" });
+
 /** "Do 19.11." for an exam day (YYYY-MM-DD). */
 export function formatExamDay(date: string): string {
 	const [year, month, day] = parts(date);
-	const weekday = new Date(year, month, day)
-		.toLocaleDateString("de-DE", { weekday: "short" })
-		.replace(".", "");
+	const weekday = formatWeekday(new Date(year, month, day)).replace(".", "");
 	return `${weekday} ${String(day).padStart(2, "0")}.${String(month + 1).padStart(2, "0")}.`;
 }
 

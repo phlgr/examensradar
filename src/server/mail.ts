@@ -88,8 +88,7 @@ async function deliver(mail: Mail): Promise<void> {
 }
 
 export type SendResult =
-	| { ok: true }
-	| { ok: false; retryable: boolean; error: string };
+	{ ok: true } | { ok: false; retryable: boolean; error: string };
 
 export async function trySend(mail: Mail): Promise<SendResult> {
 	try {
