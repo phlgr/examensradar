@@ -44,10 +44,16 @@ const db = new Proxy({} as BunSQLiteDatabase<typeof schema>, {
 
 /**
  * Counts the writes that change what public pages show (offices, releases).
+ * Kept on globalThis: the production build bundles this module twice, once for
+ * the scraper plugin and once for the pages, and both must share one count.
  * Other processes' writes are not seen; readers must also expire by time.
  */
-let publicWrites = 0;
-export const publicDataVersion = () => publicWrites;
+const publicWrites = globalThis as { examensradarPublicWrites?: number };
+export const publicDataVersion = () =>
+	publicWrites.examensradarPublicWrites ?? 0;
+const countPublicWrite = () => {
+	publicWrites.examensradarPublicWrites = publicDataVersion() + 1;
+};
 
 export const getJpas = async (): Promise<JPA[]> => {
 	return db.select().from(schema.jpa).all();
@@ -91,7 +97,7 @@ export const createJpa = async (data: {
 		createdAt: new Date(),
 	};
 	await db.insert(schema.jpa).values(jpa);
-	publicWrites++;
+	countPublicWrite();
 	return jpa;
 };
 
@@ -113,13 +119,13 @@ export const updateJpa = async (
 		.where(eq(schema.jpa.id, id))
 		.returning()
 		.get();
-	publicWrites++;
+	countPublicWrite();
 	return updated ?? null;
 };
 
 export const deleteJpa = async (id: string): Promise<void> => {
 	await db.delete(schema.jpa).where(eq(schema.jpa.id, id));
-	publicWrites++;
+	countPublicWrite();
 };
 
 type ScrapeState = typeof schema.scrapeState.$inferSelect;
@@ -258,7 +264,7 @@ export const claimScrapeChange = async (
 
 		return { kind: "queued", releaseId, mail: recipients.length };
 	});
-	if (claim.kind === "queued") publicWrites++;
+	if (claim.kind === "queued") countPublicWrite();
 	return claim;
 };
 
