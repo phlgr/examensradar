@@ -15,7 +15,7 @@ import {
 	type ReleasePrediction,
 	releaseForSitting,
 } from "@/lib/prediction";
-import { daysUntil, MS_PER_DAY, median } from "@/lib/time";
+import { daysUntil, germanFormat, MS_PER_DAY, median } from "@/lib/time";
 
 export interface HistoryEntry {
 	sentAt: Date | string | null;
@@ -243,8 +243,9 @@ export function monthPositionLabel(offsetDays: number): string {
 	return "in der ersten Monatshälfte";
 }
 
-export const formatDayMonth = (date: Date) =>
-	date.toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+export const formatDayMonth = germanFormat({ day: "numeric", month: "long" });
 
-export const formatDayMonthShort = (date: Date) =>
-	date.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+export const formatDayMonthShort = germanFormat({
+	day: "numeric",
+	month: "short",
+});

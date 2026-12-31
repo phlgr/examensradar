@@ -1,3 +1,5 @@
+import { germanFormat } from "@/lib/time";
+
 export const SITE_URL = "https://examensradar.de";
 export const SITE_NAME = "Examensradar";
 
@@ -9,12 +11,11 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const jpaPath = (slug: string) => `/ergebnisse/${slug}`;
 
-export const formatLongDate = (date: Date) =>
-	date.toLocaleDateString("de-DE", {
-		day: "numeric",
-		month: "long",
-		year: "numeric",
-	});
+export const formatLongDate = germanFormat({
+	day: "numeric",
+	month: "long",
+	year: "numeric",
+});
 
 /** An office page changes when the office is listed, publishes, or its exam calendar is updated. */
 export function officeLastmod(

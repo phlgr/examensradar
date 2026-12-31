@@ -11,3 +11,20 @@ export function median(values: number[]): number {
 		? (sorted[mid - 1] + sorted[mid]) / 2
 		: sorted[mid];
 }
+
+/**
+ * German date format as a reusable function. Building an Intl formatter costs
+ * about 100 times as much as using one, and `toLocaleDateString` builds one
+ * per call, so formats are created once at module level.
+ */
+export const germanFormat = (options: Intl.DateTimeFormatOptions) => {
+	const format = new Intl.DateTimeFormat("de-DE", options);
+	return (date: Date) => format.format(date);
+};
+
+export const formatMonthName = germanFormat({ month: "long" });
+
+export const formatDateTime = germanFormat({
+	dateStyle: "long",
+	timeStyle: "short",
+});
