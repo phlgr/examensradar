@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import { check, confirmedSubscriber, mails, open, waitForMail } from "../pw.ts";
+import { check, confirmedSubscriber, failure, mails, open, waitForMail } from "../pw.ts";
 
 const v = await open("missing-element");
 const { page } = v;
@@ -74,7 +74,7 @@ try {
 	console.log("PASS missing-element");
 } catch (error) {
 	await v.proof("failure").catch(() => {});
-	console.error("FAIL missing-element:", error);
+	console.error(failure("missing-element", error));
 	process.exitCode = 1;
 } finally {
 	db.close();

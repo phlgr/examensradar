@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import { check, confirmedSubscriber, mails, open, waitForMail } from "../pw.ts";
+import { check, confirmedSubscriber, failure, mails, open, waitForMail } from "../pw.ts";
 
 const v = await open("manage-subscriptions");
 const { page } = v;
@@ -62,7 +62,7 @@ try {
 	console.log("PASS manage-subscriptions");
 } catch (error) {
 	await v.proof("failure").catch(() => {});
-	console.error("FAIL manage-subscriptions:", error);
+	console.error(failure("manage-subscriptions", error));
 	process.exitCode = 1;
 } finally {
 	db.close();

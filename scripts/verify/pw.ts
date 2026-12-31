@@ -6,6 +6,7 @@
 //   await v.proof("landing");   // NN-landing.png + NN-landing.aria.yml
 //   await v.close();
 import { mkdirSync, readFileSync } from "node:fs";
+import { RYBBIT_HOST } from "../../src/lib/analytics.ts";
 
 const TOOLS = `${process.env.HOME}/.cache/examensradar-verify/tools`;
 const ROOT = process.env.EXAMENSRADAR_VERIFY_ROOT ?? "/tmp/examensradar-verify";
@@ -38,6 +39,10 @@ export function check(ok: unknown, msg: string): void {
 	console.log(`ok   ${msg}`);
 }
 
+/** The reason goes on the FAIL line itself: callers grep for ^(PASS|FAIL). */
+export const failure = (journey: string, error: unknown) =>
+	`FAIL ${journey}: ${(error instanceof Error && error.stack) || error}`;
+
 export function confirmedSubscriber(runId: string) {
 	const email = `verify+${runId}@example.test`;
 	const welcome = mails(runId).find((m) => m.to.includes(email) && /Alles bereit/.test(m.subject));
@@ -66,6 +71,9 @@ export async function open(journey: string) {
 	const { chromium } = await import(`${TOOLS}/node_modules/playwright/index.mjs`);
 	const browser = await chromium.launch();
 	const context = await browser.newContext({ viewport: { width: 1280, height: 1600 }, locale: "de-DE" });
+	// The client's analytics host is compiled in, unlike the server's: without
+	// this every journey reports page views to production.
+	await context.route(`${RYBBIT_HOST}/**`, (route: { abort(): Promise<void> }) => route.abort());
 	const page = await context.newPage();
 	let step = 0;
 

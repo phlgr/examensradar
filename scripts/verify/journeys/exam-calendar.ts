@@ -1,4 +1,4 @@
-import { check, open, waitForMail } from "../pw.ts";
+import { check, failure, open, waitForMail } from "../pw.ts";
 
 const v = await open("exam-calendar");
 const { page } = v;
@@ -145,7 +145,7 @@ try {
 	console.log("PASS exam-calendar");
 } catch (error) {
 	await v.proof("failure").catch(() => {});
-	console.error("FAIL exam-calendar:", error);
+	console.error(failure("exam-calendar", error));
 	process.exitCode = 1;
 } finally {
 	await v.close();
