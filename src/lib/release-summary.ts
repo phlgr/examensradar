@@ -152,8 +152,7 @@ function releasedEntry(sitting: ExamSitting, date: Date): TimelineEntry {
 }
 
 export type ReleaseCard =
-	| { kind: "sitting"; entry: TimelineEntry }
-	| { kind: "release"; date: Date };
+	{ kind: "sitting"; entry: TimelineEntry } | { kind: "release"; date: Date };
 
 export function olderReleases(
 	slug: string,

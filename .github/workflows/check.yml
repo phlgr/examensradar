@@ -29,7 +29,7 @@ jobs:
         run: bun run lint:types
 
       - name: Run Biome
-        run: bun run lint:fix
+        run: bunx biome check --no-errors-on-unmatched
 
       - name: Run Knip
         run: bun run knip

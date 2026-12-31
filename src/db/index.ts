@@ -306,10 +306,7 @@ export const getSubscriptionCountsByJpa = async (): Promise<
 const newToken = () => crypto.randomUUID();
 
 export type SubscriberStatus =
-	| "pending"
-	| "active"
-	| "unsubscribed"
-	| "bounced";
+	"pending" | "active" | "unsubscribed" | "bounced";
 
 /** A re-opt-in after unsubscribing is pending again until confirmed. */
 export const subscriberStatus = (

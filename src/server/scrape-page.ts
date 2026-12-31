@@ -50,8 +50,7 @@ export async function fetchPage(url: string): Promise<string> {
 }
 
 export type Extraction =
-	| { matched: true; content: string }
-	| { matched: false };
+	{ matched: true; content: string } | { matched: false };
 
 export function extractContent(html: string, selector: string): Extraction {
 	const $ = cheerio.load(html);
