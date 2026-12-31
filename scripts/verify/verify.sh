@@ -114,13 +114,20 @@ EOF
 	echo $! >"$dir/state/server.pid"
 
 	# Ready = usable: the sitemap lists the test JPA and the scraper booted.
-	for _ in $(seq 1 90); do
+	# A dead server or sidecar never gets ready, so don't sit out the timeout.
+	local deadline=$((SECONDS + 90)) name
+	while ((SECONDS < deadline)); do
 		if http_get "$BASE_URL/sitemap.xml" 2>/dev/null | grep -q verify-test \
 			&& grep -q "\[scraper\] started" "$dir/state/server.log"; then
 			echo "ready: $BASE_URL  run-id=$id  evidence=$EVIDENCE_DIR"
 			return 0
 		fi
-		sleep 1
+		for name in server sidecar; do
+			kill -0 "$(cat "$dir/state/$name.pid")" 2>/dev/null && continue
+			tail -20 "$dir/state/$name.log" >&2
+			die "$name exited during launch (run 'verify.sh stop $id')"
+		done
+		sleep 0.25
 	done
 	tail -20 "$dir/state/server.log" >&2
 	die "server not ready after 90s (run 'verify.sh stop $id')"
@@ -157,13 +164,17 @@ cmd_sql() {
 cmd_fixture() { local dir; dir=$(run_dir "${1:-}"); printf '%s' "$2" >"$dir/state/fixture.html"; echo "fixture updated"; }
 
 cmd_stop() {
-	local dir; dir=$(run_dir "${1:-}")
+	local dir name pid; dir=$(run_dir "${1:-}")
 	for name in server sidecar; do
-		local pid; pid=$(cat "$dir/state/$name.pid" 2>/dev/null || true)
+		pid=$(cat "$dir/state/$name.pid" 2>/dev/null || true)
 		# launch made each its own process group: kill only that group.
 		[[ -n "$pid" ]] && kill -- "-$pid" 2>/dev/null || true
+		# Up to 5s for the group to exit, so its logs are complete.
+		for _ in $(seq 1 50); do
+			[[ -n "$pid" ]] && kill -0 -- "-$pid" 2>/dev/null || break
+			sleep 0.1
+		done
 	done
-	sleep 1
 	mkdir -p "$dir/evidence/logs"
 	cp "$dir"/state/*.log "$dir/evidence/logs/" 2>/dev/null || true
 	[[ -d "$dir/state/mail" ]] && cp -r "$dir/state/mail" "$dir/evidence/"
