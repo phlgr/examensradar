@@ -63,16 +63,7 @@ test("page routes load server data only through createServerFn in public-data.ts
 	).toEqual([]);
 });
 
-test("route handlers use src/db and src/server helpers, never ad-hoc queries", () => {
-	expect(
-		offenders(
-			(f) => f.startsWith("src/routes/"),
-			(p) => p.startsWith("drizzle-orm") || /(^|\/)db\/schema/.test(p),
-		),
-	).toEqual([]);
-});
-
-test("only src/db builds queries (drizzle-orm and the schema stay inside it)", () => {
+test("only src/db builds queries, route handlers included (drizzle-orm and the schema stay inside it)", () => {
 	expect(
 		offenders(
 			(f) => !f.startsWith("src/db/") && !isTest(f),

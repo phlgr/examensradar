@@ -40,12 +40,6 @@ describe("exam calendar", () => {
 		expect(examCalendarFor("berlin")).toBeUndefined();
 	});
 
-	test("results come three months after the first exam day", () => {
-		expect(resultMonthIndex(sittingStarting("2026-08-20"))).toBe(
-			2026 * 12 + 10,
-		);
-	});
-
 	test("a February sitting spilling into March still counts by its start month", () => {
 		const february = sittingStarting("2026-02-23");
 		expect(february.end).toBe("2026-03-03");

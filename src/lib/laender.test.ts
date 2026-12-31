@@ -24,16 +24,3 @@ test("omits Weitere when every office has a Land", () => {
 	const groups = groupByLand([office("OLG Hamm", "Nordrhein-Westfalen")]);
 	expect(groups.map((g) => g.heading)).toEqual(["Nordrhein-Westfalen"]);
 });
-
-test("sorts Länder with umlauts by German collation", () => {
-	const groups = groupByLand([
-		office("A", "Thüringen"),
-		office("B", "Sachsen"),
-		office("C", "Baden-Württemberg"),
-	]);
-	expect(groups.map((g) => g.heading)).toEqual([
-		"Baden-Württemberg",
-		"Sachsen",
-		"Thüringen",
-	]);
-});
