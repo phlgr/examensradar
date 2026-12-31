@@ -16,7 +16,9 @@ const config = defineConfig({
 	plugins: [
 		devtools(),
 		tailwindcss(),
-		tanstackStart(),
+		// Compressed pages arrive in one piece, so a linked stylesheet would compete
+		// with the scripts for a slow connection and could delay the first paint.
+		tanstackStart({ server: { build: { inlineCss: true } } }),
 		nitro({
 			preset: "bun",
 			compressPublicAssets: { gzip: true, brotli: true },

@@ -126,7 +126,7 @@ test("app code imports across directories with the @/ alias, not ../", () => {
 	expect(
 		offenders(
 			(f) => !isTest(f) && !f.startsWith("src/db/"),
-			(p) => p.startsWith("../") && !p.endsWith(".css?url"),
+			(p) => p.startsWith("../") && !p.endsWith(".css"),
 		),
 	).toEqual([]);
 });
