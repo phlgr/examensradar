@@ -12,6 +12,8 @@
 	"packageRules": [
 		{
 			"matchDepTypes": ["devDependencies"],
+			"groupName": "dev dependencies",
+			"schedule": ["* 0-3 * * 1"],
 			"automerge": true
 		}
 	]
